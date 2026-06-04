@@ -19,7 +19,6 @@
             <span class="brand-mark">IAH</span>
             <span class="brand-copy">
                 <strong>{{ config('app.name') }}</strong>
-                <span>Orange for nourishment, green for growth</span>
             </span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">

@@ -24,10 +24,14 @@ class PublicContentSeeder extends Seeder
 
     private function seedMissionAndVision(): void
     {
+        if (MissionVision::query()->exists()) {
+            return;
+        }
+
         $items = [
-            ['section_key' => 'mission', 'title' => 'Reduce hunger with dignity', 'content' => 'We connect surplus food with people and communities that need it most.', 'icon' => 'leaf', 'sort_order' => 1],
-            ['section_key' => 'vision', 'title' => 'A nourished community', 'content' => 'We imagine a future where no meal is wasted and every family has access to food support.', 'icon' => 'star', 'sort_order' => 2],
-            ['section_key' => 'values', 'title' => 'Accountability and care', 'content' => 'Every campaign, volunteer effort, and donation is handled with transparency and respect.', 'icon' => 'heart', 'sort_order' => 3],
+            ['section_key' => 'mission', 'title' => 'Reduce hunger with dignity', 'content' => 'To reduce hunger by connecting donors, volunteers, and communities through organized food distribution drives.', 'icon' => 'leaf', 'sort_order' => 1],
+            ['section_key' => 'vision', 'title' => 'A hunger-free India', 'content' => 'A hunger-free India where every person has access to nutritious meals and community support.', 'icon' => 'star', 'sort_order' => 2],
+            ['section_key' => 'values', 'title' => 'Accountability and care', 'content' => 'Every campaign, volunteer effort, and donation is handled with transparency, respect, and local partnership.', 'icon' => 'heart', 'sort_order' => 3],
         ];
 
         foreach ($items as $item) {
@@ -40,11 +44,15 @@ class PublicContentSeeder extends Seeder
 
     private function seedStatistics(): void
     {
+        if (Statistic::query()->exists()) {
+            return;
+        }
+
         $stats = [
-            ['section_key' => 'impact', 'label' => 'Meals Served', 'value' => '12,500+', 'icon' => 'meal', 'sort_order' => 1],
-            ['section_key' => 'impact', 'label' => 'Volunteers', 'value' => '340+', 'icon' => 'volunteer', 'sort_order' => 2],
-            ['section_key' => 'impact', 'label' => 'Distribution Drives', 'value' => '180+', 'icon' => 'distribution', 'sort_order' => 3],
-            ['section_key' => 'impact', 'label' => 'Communities Reached', 'value' => '75+', 'icon' => 'location', 'sort_order' => 4],
+            ['section_key' => 'impact', 'label' => 'Meals Distributed', 'value' => '50K+', 'icon' => 'meal', 'sort_order' => 1],
+            ['section_key' => 'impact', 'label' => 'Volunteers', 'value' => '1000+', 'icon' => 'volunteer', 'sort_order' => 2],
+            ['section_key' => 'impact', 'label' => 'Communities Served', 'value' => '100+', 'icon' => 'distribution', 'sort_order' => 3],
+            ['section_key' => 'impact', 'label' => 'Food Drives', 'value' => '250+', 'icon' => 'location', 'sort_order' => 4],
         ];
 
         foreach ($stats as $stat) {
@@ -57,10 +65,14 @@ class PublicContentSeeder extends Seeder
 
     private function seedPrograms(): void
     {
+        if (Campaign::query()->exists()) {
+            return;
+        }
+
         $programs = [
-            ['title' => 'Daily Meal Support', 'slug' => 'daily-meal-support', 'description' => 'Regular meal distribution for shelters, street communities, and support homes.', 'status' => 'active'],
-            ['title' => 'Community Food Drives', 'slug' => 'community-food-drives', 'description' => 'Structured food collection drives powered by volunteers and local partners.', 'status' => 'active'],
-            ['title' => 'Emergency Relief Support', 'slug' => 'emergency-relief-support', 'description' => 'Rapid response meal support for urgent and high-need situations.', 'status' => 'paused'],
+            ['title' => 'Daily Meal Distribution', 'slug' => 'daily-meal-distribution', 'description' => 'Regular meal service for shelters, night-stay communities, and other food-insecure groups.', 'status' => 'active'],
+            ['title' => 'Community Food Drives', 'slug' => 'community-food-drives', 'description' => 'Volunteer-led drives that collect and redirect surplus food to local partners.', 'status' => 'active'],
+            ['title' => 'Emergency Food Support', 'slug' => 'emergency-food-support', 'description' => 'Rapid relief support for urgent needs after local disruptions or crises.', 'status' => 'active'],
         ];
 
         foreach ($programs as $program) {
@@ -73,28 +85,32 @@ class PublicContentSeeder extends Seeder
 
     private function seedStories(): void
     {
+        if (SuccessStory::query()->exists()) {
+            return;
+        }
+
         $stories = [
             [
-                'title' => 'Hot meals reached 200 shelter residents',
-                'summary' => 'A citywide food drive helped deliver warm meals to shelters in one weekend.',
-                'story' => 'With volunteer coordination and donor support, we were able to prepare and distribute meals to multiple shelter partners across the city.',
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'title' => 'Shelter meal drive reached 200 residents',
+                'summary' => 'A weekend outreach effort helped deliver warm meals to multiple shelter partners across the city.',
+                'story' => 'Volunteers coordinated cooking, packing, and delivery so meals arrived on time and with dignity.',
+                'image_path' => null,
                 'published_at' => now()->subDays(10),
                 'is_featured' => true,
             ],
             [
-                'title' => 'School holiday drive filled 150 meal kits',
-                'summary' => 'Families and students joined hands to support children during the holiday break.',
-                'story' => 'The campaign combined public outreach, collection points, and volunteer packing to make meal kits available when schools were closed.',
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'title' => 'Holiday food kits supported local families',
+                'summary' => 'Community partners and donors came together to assemble food kits for families during a school break.',
+                'story' => 'The campaign focused on practical support, clear communication, and a respectful distribution process.',
+                'image_path' => null,
                 'published_at' => now()->subDays(18),
                 'is_featured' => true,
             ],
             [
-                'title' => 'Volunteer circle expanded to new districts',
-                'summary' => 'Our volunteer network now supports local outreach in several new districts.',
-                'story' => 'Community members stepped forward to help coordinate logistics, local partnerships, and public awareness activities for food distribution.',
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'title' => 'New volunteer teams expanded outreach',
+                'summary' => 'Additional volunteer groups helped strengthen distribution coverage in nearby districts.',
+                'story' => 'The expanded network improved logistics, outreach, and on-the-ground response time.',
+                'image_path' => null,
                 'published_at' => now()->subDays(26),
                 'is_featured' => true,
             ],
@@ -110,14 +126,18 @@ class PublicContentSeeder extends Seeder
 
     private function seedTestimonials(): void
     {
+        if (Testimonial::query()->exists()) {
+            return;
+        }
+
         $testimonials = [
             [
                 'name' => 'Anita Sharma',
                 'designation' => 'Community Volunteer',
                 'organization' => 'Delhi Outreach',
-                'message' => 'The team stays organized and respectful, and every meal drive feels meaningful from start to finish.',
+                'message' => 'The team is organized, respectful, and deeply focused on people who need support most.',
                 'rating' => 5,
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'image_path' => null,
                 'is_published' => true,
                 'published_at' => now()->subDays(8),
             ],
@@ -125,9 +145,9 @@ class PublicContentSeeder extends Seeder
                 'name' => 'Ravi Kumar',
                 'designation' => 'Local Partner',
                 'organization' => 'Shelter Network',
-                'message' => 'They coordinate quickly and keep the process simple for the shelters we serve together.',
+                'message' => 'They move quickly and keep the process simple for partner organizations.',
                 'rating' => 5,
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'image_path' => null,
                 'is_published' => true,
                 'published_at' => now()->subDays(15),
             ],
@@ -135,9 +155,9 @@ class PublicContentSeeder extends Seeder
                 'name' => 'Meena Patel',
                 'designation' => 'Donor Supporter',
                 'organization' => 'Community Supporter',
-                'message' => 'It is reassuring to know donations are matched with direct impact in the field.',
+                'message' => 'It feels reassuring to know donations turn into direct impact in the field.',
                 'rating' => 4,
-                'image_path' => 'placeholders/content-placeholder.svg',
+                'image_path' => null,
                 'is_published' => true,
                 'published_at' => now()->subDays(21),
             ],
@@ -153,10 +173,14 @@ class PublicContentSeeder extends Seeder
 
     private function seedGallery(): void
     {
+        if (Gallery::query()->exists()) {
+            return;
+        }
+
         $items = [
-            ['title' => 'Meal packing session', 'media_type' => 'image', 'file_path' => 'placeholders/content-placeholder.svg', 'caption' => 'Volunteers preparing meal kits for delivery.', 'sort_order' => 1, 'is_featured' => true],
-            ['title' => 'Distribution convoy', 'media_type' => 'image', 'file_path' => 'placeholders/content-placeholder.svg', 'caption' => 'Meals on the way to partner shelters.', 'sort_order' => 2, 'is_featured' => true],
-            ['title' => 'Community outreach', 'media_type' => 'image', 'file_path' => 'placeholders/content-placeholder.svg', 'caption' => 'Local volunteers engaging with beneficiaries.', 'sort_order' => 3, 'is_featured' => true],
+            ['title' => 'Meal packing session', 'media_type' => 'image', 'file_path' => 'images/homepage-hero-food-distribution.jpg', 'caption' => 'Volunteers preparing meal kits for delivery.', 'sort_order' => 1, 'is_featured' => true],
+            ['title' => 'Distribution convoy', 'media_type' => 'image', 'file_path' => 'images/homepage-hero-food-distribution.jpg', 'caption' => 'Meals on the way to partner shelters.', 'sort_order' => 2, 'is_featured' => true],
+            ['title' => 'Community outreach', 'media_type' => 'image', 'file_path' => 'images/homepage-hero-food-distribution.jpg', 'caption' => 'Local volunteers engaging with beneficiaries.', 'sort_order' => 3, 'is_featured' => true],
         ];
 
         foreach ($items as $item) {

@@ -3,17 +3,22 @@
 use App\Http\Controllers\Admin\BeneficiaryController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\ContactEnquiryController;
+use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DonorController;
 use App\Http\Controllers\Admin\FoodDonationController;
 use App\Http\Controllers\Admin\FoodDistributionController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\HeroSectionController;
+use App\Http\Controllers\Admin\HeroStatisticController;
+use App\Http\Controllers\Admin\MissionVisionController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Admin\StatisticController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SuccessStoryController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VolunteerController;
-use App\Http\Controllers\Admin\CmsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'admin'])
@@ -30,13 +35,26 @@ Route::middleware(['web', 'auth', 'admin'])
         Route::resource('food-distributions', FoodDistributionController::class)->except(['show']);
         Route::resource('campaigns', CampaignController::class)->except(['show']);
         Route::resource('gallery', GalleryController::class)->except(['show']);
+        Route::resource('hero-sections', HeroSectionController::class)->except(['show']);
+        Route::resource('hero-statistics', HeroStatisticController::class)->except(['show']);
+        Route::resource('mission-visions', MissionVisionController::class)->except(['show']);
+        Route::resource('statistics', StatisticController::class)->except(['show']);
+        Route::resource('success-stories', SuccessStoryController::class)->except(['show']);
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
         Route::resource('contact-enquiries', ContactEnquiryController::class)->except(['show']);
         Route::resource('settings', SettingsController::class)->except(['show']);
 
         Route::get('cms', [CmsController::class, 'index'])->name('cms.index');
-        Route::get('cms/{section}', [CmsController::class, 'edit'])->name('cms.edit');
-        Route::put('cms/{section}', [CmsController::class, 'update'])->name('cms.update');
+        Route::redirect('homepage-cms', 'hero-sections')->name('cms.homepage');
+        Route::get('about-cms', [CmsController::class, 'page'])->defaults('page', 'about')->name('cms.about');
+        Route::get('programs-cms', [CmsController::class, 'page'])->defaults('page', 'programs')->name('cms.programs');
+        Route::get('gallery-cms', [CmsController::class, 'page'])->defaults('page', 'gallery')->name('cms.gallery');
+        Route::get('volunteer-cms', [CmsController::class, 'page'])->defaults('page', 'volunteer')->name('cms.volunteer');
+        Route::get('donate-cms', [CmsController::class, 'page'])->defaults('page', 'donate')->name('cms.donate');
+        Route::get('contact-cms', [CmsController::class, 'page'])->defaults('page', 'contact')->name('cms.contact');
+        Route::get('footer-cms', [CmsController::class, 'page'])->defaults('page', 'footer')->name('cms.footer');
+        Route::get('cms/section/{section}', [CmsController::class, 'editSection'])->name('cms.section');
+        Route::put('cms/section/{section}', [CmsController::class, 'updateSection'])->name('cms.section.update');
 
         Route::get('reports', [ReportsController::class, 'index'])->name('reports.index');
         Route::get('reports/donations', [ReportsController::class, 'donations'])->name('reports.donations');

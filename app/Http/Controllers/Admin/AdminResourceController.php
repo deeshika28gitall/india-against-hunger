@@ -50,6 +50,11 @@ abstract class AdminResourceController extends Controller
         return [];
     }
 
+    protected function fieldLabels(): array
+    {
+        return [];
+    }
+
     protected function beforePersist(array $data, Request $request, ?Model $record = null): array
     {
         return $data;
@@ -191,7 +196,7 @@ abstract class AdminResourceController extends Controller
             $ruleList = Arr::wrap($rules);
             $fields[] = [
                 'name' => $name,
-                'label' => Str::headline(str_replace('_', ' ', $name)),
+                'label' => $this->fieldLabels()[$name] ?? $this->guessFieldLabel($name),
                 'type' => $this->guessFieldType($name, $ruleList, $record),
                 'value' => $record?->getAttribute($name),
                 'required' => ! in_array('nullable', $ruleList, true),
@@ -200,6 +205,39 @@ abstract class AdminResourceController extends Controller
         }
 
         return $fields;
+    }
+
+    protected function guessFieldLabel(string $name): string
+    {
+        $labelOverrides = [
+            'image_path' => 'Image',
+            'logo_path' => 'Logo',
+            'thumbnail_path' => 'Thumbnail',
+            'avatar_path' => 'Avatar',
+            'photo_path' => 'Photo',
+        ];
+
+        if (isset($labelOverrides[$name])) {
+            return $labelOverrides[$name];
+        }
+
+        if (str_contains($name, 'image')) {
+            return 'Image';
+        }
+
+        if (str_contains($name, 'logo')) {
+            return 'Logo';
+        }
+
+        if (str_contains($name, 'thumbnail')) {
+            return 'Thumbnail';
+        }
+
+        if (str_contains($name, 'avatar')) {
+            return 'Avatar';
+        }
+
+        return Str::headline(str_replace('_', ' ', $name));
     }
 
     protected function guessFieldType(string $name, array $rules, ?Model $record = null): string
@@ -221,7 +259,7 @@ abstract class AdminResourceController extends Controller
             return 'files';
         }
 
-        if (str_contains($ruleText, 'boolean') || str_starts_with($name, 'is_')) {
+        if (str_contains($ruleText, 'boolean') || str_starts_with($name, 'is_') || str_starts_with($name, 'show_')) {
             return 'boolean';
         }
 

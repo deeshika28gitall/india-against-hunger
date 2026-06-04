@@ -1,9 +1,15 @@
 @extends('layouts.admin')
 
 @section('content')
-    <h1 class="h3 mb-3">{{ $title }}</h1>
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">{{ $title }}</h1>
+            <p class="text-muted mb-0">Edit the current site settings group.</p>
+        </div>
+        <a href="{{ route('admin.cms.index') }}" class="btn btn-outline-secondary">Back to CMS</a>
+    </div>
 
-    <form method="post" action="{{ route('admin.cms.update', $section) }}">
+    <form method="post" action="{{ route('admin.cms.section.update', $section) }}">
         @csrf
         @method('put')
 

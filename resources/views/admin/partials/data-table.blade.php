@@ -30,12 +30,29 @@
                             $path = $column['path'] ?? null;
                             $value = $path ? data_get($record, $path) : null;
                             $limit = $column['limit'] ?? 64;
+                            $resolveMediaUrl = function (?string $path): ?string {
+                                if (! $path) {
+                                    return null;
+                                }
+
+                                $storedPath = ltrim($path, '/');
+
+                                if (Storage::disk('public')->exists($storedPath)) {
+                                    return Storage::disk('public')->url($storedPath);
+                                }
+
+                                if (Str::startsWith($storedPath, 'images/')) {
+                                    return asset($storedPath);
+                                }
+
+                                return null;
+                            };
                         @endphp
 
                         <td class="{{ $column['class'] ?? '' }}">
                             @if ($type === 'image')
                                 @php
-                                    $src = filled($value) ? Storage::disk('public')->url(ltrim((string) $value, '/')) : null;
+                                    $src = $resolveMediaUrl(filled($value) ? (string) $value : null);
                                     $alt = $column['alt'] ?? ($record->name ?? $record->full_name ?? $record->title ?? 'Image');
                                 @endphp
 

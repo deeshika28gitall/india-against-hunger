@@ -188,6 +188,128 @@
             min-width: 0;
         }
 
+        .admin-cms-section-label {
+            margin: 0.95rem 0 0.45rem;
+            padding: 0 0.25rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .admin-cms-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .admin-cms-group {
+            border-radius: 0.7rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .admin-cms-group-head {
+            display: flex;
+            align-items: stretch;
+            gap: 0.25rem;
+        }
+
+        .admin-cms-group-link,
+        .admin-cms-child-link {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+
+        .admin-cms-group-link {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 0.55rem;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            padding: 0.42rem 0.55rem;
+            font-size: var(--admin-sidebar-font);
+            font-weight: 500;
+            line-height: 1.25;
+            appearance: none;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .admin-cms-group-link:hover,
+        .admin-cms-group-link.active {
+            background: rgba(242, 140, 40, 0.12);
+            color: #fff;
+        }
+
+        .admin-cms-group-toggle {
+            width: 1.9rem;
+            flex: 0 0 1.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.55rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.82);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+
+        .admin-cms-group-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-cms-group-toggle svg {
+            width: 0.82rem;
+            height: 0.82rem;
+            transition: transform 0.18s ease;
+        }
+
+        .admin-cms-group-chevron svg {
+            width: 0.82rem;
+            height: 0.82rem;
+            transition: transform 0.18s ease;
+        }
+
+        .admin-cms-group.is-open .admin-cms-group-chevron svg {
+            transform: rotate(90deg);
+        }
+
+        .admin-cms-group-panel {
+            display: none;
+            margin: 0.24rem 0 0.2rem 1.35rem;
+            padding-left: 0.35rem;
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .admin-cms-group-panel.is-open {
+            display: flex;
+            flex-direction: column;
+            gap: 0.14rem;
+        }
+
+        .admin-cms-child-link {
+            border-radius: 0.5rem;
+            padding: 0.34rem 0.48rem;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.82);
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .admin-cms-child-link:hover,
+        .admin-cms-child-link.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
         html.admin-sidebar-collapsed .admin-nav .nav-link {
             justify-content: center;
             gap: 0;
@@ -199,6 +321,22 @@
         html.admin-sidebar-collapsed .admin-brand-copy,
         html.admin-sidebar-collapsed .admin-logout-label {
             display: none;
+        }
+
+        html.admin-sidebar-collapsed .admin-cms-section-label,
+        html.admin-sidebar-collapsed .admin-cms-group-panel,
+        html.admin-sidebar-collapsed .admin-cms-group-toggle {
+            display: none;
+        }
+
+        html.admin-sidebar-collapsed .admin-cms-group-link {
+            justify-content: center;
+            padding-left: 0.45rem;
+            padding-right: 0.45rem;
+        }
+
+        html.admin-sidebar-collapsed .admin-cms-group-head {
+            gap: 0;
         }
 
         html.admin-sidebar-collapsed .admin-brand-actions {
@@ -539,6 +677,65 @@
             root.classList.toggle('admin-sidebar-collapsed');
             localStorage.setItem(storageKey, root.classList.contains('admin-sidebar-collapsed') ? 'collapsed' : 'expanded');
             syncToggle();
+        });
+    })();
+</script>
+<script>
+    (function () {
+        const storageKey = 'iaih_admin_cms_group';
+        const groupNodes = Array.from(document.querySelectorAll('.admin-cms-group'));
+        const toggles = Array.from(document.querySelectorAll('[data-cms-group-toggle]'));
+
+        if (!groupNodes.length || !toggles.length) {
+            return;
+        }
+
+        const closeGroup = (group) => {
+            group.classList.remove('is-open');
+            group.querySelector('.admin-cms-group-panel')?.classList.remove('is-open');
+            group.querySelector('[data-cms-group-toggle]')?.setAttribute('aria-expanded', 'false');
+        };
+
+        const openGroup = (key) => {
+            groupNodes.forEach((group) => {
+                const isTarget = group.dataset.cmsGroup === key;
+                if (isTarget) {
+                    group.classList.add('is-open');
+                    group.querySelector('.admin-cms-group-panel')?.classList.add('is-open');
+                    group.querySelector('[data-cms-group-toggle]')?.setAttribute('aria-expanded', 'true');
+                } else {
+                    closeGroup(group);
+                }
+            });
+            localStorage.setItem(storageKey, key);
+        };
+
+        const activeGroup = groupNodes.find((group) => group.dataset.cmsOpen === 'true')?.dataset.cmsGroup;
+        const storedGroup = localStorage.getItem(storageKey);
+
+        const initialGroup = activeGroup || storedGroup;
+        if (initialGroup) {
+            openGroup(initialGroup);
+        } else {
+            groupNodes.forEach(closeGroup);
+        }
+
+        toggles.forEach((toggle) => {
+            toggle.addEventListener('click', function () {
+                const key = this.dataset.cmsGroupToggle;
+                const group = groupNodes.find((item) => item.dataset.cmsGroup === key);
+                if (!group) {
+                    return;
+                }
+
+                if (group.classList.contains('is-open')) {
+                    closeGroup(group);
+                    localStorage.removeItem(storageKey);
+                    return;
+                }
+
+                openGroup(key);
+            });
         });
     })();
 </script>

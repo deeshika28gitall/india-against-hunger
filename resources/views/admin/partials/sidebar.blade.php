@@ -20,20 +20,80 @@
 
     $menuItems = [
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'icon' => 'dashboard'],
-        ['label' => 'Users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'users'],
-        ['label' => 'Volunteers', 'route' => 'admin.volunteers.index', 'pattern' => 'admin.volunteers.*', 'icon' => 'volunteers'],
-        ['label' => 'Donors', 'route' => 'admin.donors.index', 'pattern' => 'admin.donors.*', 'icon' => 'donors'],
-        ['label' => 'Beneficiaries', 'route' => 'admin.beneficiaries.index', 'pattern' => 'admin.beneficiaries.*', 'icon' => 'beneficiaries'],
-        ['label' => 'Food Donations', 'route' => 'admin.food-donations.index', 'pattern' => 'admin.food-donations.*', 'icon' => 'food-donations'],
-        ['label' => 'Food Distribution', 'route' => 'admin.food-distributions.index', 'pattern' => 'admin.food-distributions.*', 'icon' => 'food-distributions'],
-        ['label' => 'Campaigns', 'route' => 'admin.campaigns.index', 'pattern' => 'admin.campaigns.*', 'icon' => 'campaigns'],
-        ['label' => 'Gallery', 'route' => 'admin.gallery.index', 'pattern' => 'admin.gallery.*', 'icon' => 'gallery'],
-        ['label' => 'Testimonials', 'route' => 'admin.testimonials.index', 'pattern' => 'admin.testimonials.*', 'icon' => 'testimonials'],
-        ['label' => 'Contact Enquiries', 'route' => 'admin.contact-enquiries.index', 'pattern' => 'admin.contact-enquiries.*', 'icon' => 'contact-enquiries'],
-        ['label' => 'CMS Management', 'route' => 'admin.cms.index', 'pattern' => 'admin.cms.*', 'icon' => 'cms'],
-        ['label' => 'Reports', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'icon' => 'reports'],
-        ['label' => 'Settings', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'settings'],
-        ['label' => 'Profile', 'route' => 'admin.profile.edit', 'pattern' => 'admin.profile.*', 'icon' => 'profile'],
+    ];
+
+    $navGroups = [
+        [
+            'key' => 'people',
+            'label' => 'People',
+            'icon' => 'users',
+            'children' => [
+                ['label' => 'Users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'users'],
+                ['label' => 'Volunteers', 'route' => 'admin.volunteers.index', 'pattern' => 'admin.volunteers.*', 'icon' => 'volunteers'],
+                ['label' => 'Donors', 'route' => 'admin.donors.index', 'pattern' => 'admin.donors.*', 'icon' => 'donors'],
+                ['label' => 'Beneficiaries', 'route' => 'admin.beneficiaries.index', 'pattern' => 'admin.beneficiaries.*', 'icon' => 'beneficiaries'],
+            ],
+        ],
+        [
+            'key' => 'operations',
+            'label' => 'Operations',
+            'icon' => 'campaigns',
+            'children' => [
+                ['label' => 'Food Donations', 'route' => 'admin.food-donations.index', 'pattern' => 'admin.food-donations.*', 'icon' => 'food-donations'],
+                ['label' => 'Food Distribution', 'route' => 'admin.food-distributions.index', 'pattern' => 'admin.food-distributions.*', 'icon' => 'food-distributions'],
+                ['label' => 'Campaigns', 'route' => 'admin.campaigns.index', 'pattern' => 'admin.campaigns.*', 'icon' => 'campaigns'],
+            ],
+        ],
+        [
+            'key' => 'content',
+            'label' => 'Content',
+            'icon' => 'gallery',
+            'children' => [
+                ['label' => 'Gallery', 'route' => 'admin.gallery.index', 'pattern' => 'admin.gallery.*', 'icon' => 'gallery'],
+                ['label' => 'Testimonials', 'route' => 'admin.testimonials.index', 'pattern' => 'admin.testimonials.*', 'icon' => 'testimonials'],
+            ],
+        ],
+        [
+            'key' => 'website-cms',
+            'label' => 'Website CMS',
+            'icon' => 'cms',
+            'children' => [
+                ['label' => 'Homepage CMS', 'route' => 'admin.hero-sections.index', 'pattern' => 'admin.hero-sections.*', 'icon' => 'cms'],
+                ['label' => 'Hero Stats', 'route' => 'admin.hero-statistics.index', 'pattern' => 'admin.hero-statistics.*', 'icon' => 'reports'],
+                ['label' => 'About CMS', 'route' => 'admin.cms.about', 'pattern' => 'admin.cms.about', 'icon' => 'dashboard'],
+                ['label' => 'Programs CMS', 'route' => 'admin.cms.programs', 'pattern' => 'admin.cms.programs', 'icon' => 'campaigns'],
+                ['label' => 'Gallery CMS', 'route' => 'admin.cms.gallery', 'pattern' => 'admin.cms.gallery', 'icon' => 'gallery'],
+                ['label' => 'Volunteer CMS', 'route' => 'admin.cms.volunteer', 'pattern' => 'admin.cms.volunteer', 'icon' => 'volunteers'],
+                ['label' => 'Donate CMS', 'route' => 'admin.cms.donate', 'pattern' => 'admin.cms.donate', 'icon' => 'donors'],
+                ['label' => 'Contact CMS', 'route' => 'admin.cms.contact', 'pattern' => 'admin.cms.contact', 'icon' => 'contact-enquiries'],
+                ['label' => 'Footer CMS', 'route' => 'admin.cms.footer', 'pattern' => 'admin.cms.footer', 'icon' => 'cms'],
+            ],
+        ],
+        [
+            'key' => 'communication',
+            'label' => 'Communication',
+            'icon' => 'contact-enquiries',
+            'children' => [
+                ['label' => 'Contact Enquiries', 'route' => 'admin.contact-enquiries.index', 'pattern' => 'admin.contact-enquiries.*', 'icon' => 'contact-enquiries'],
+            ],
+        ],
+        [
+            'key' => 'analytics',
+            'label' => 'Analytics',
+            'icon' => 'reports',
+            'children' => [
+                ['label' => 'Reports', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'icon' => 'reports'],
+            ],
+        ],
+        [
+            'key' => 'system',
+            'label' => 'System',
+            'icon' => 'settings',
+            'children' => [
+                ['label' => 'Settings', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'settings'],
+                ['label' => 'Profile', 'route' => 'admin.profile.edit', 'pattern' => 'admin.profile.*', 'icon' => 'profile'],
+            ],
+        ],
     ];
 @endphp
 
@@ -63,8 +123,11 @@
 
     <nav class="nav flex-column admin-nav">
         @foreach ($menuItems as $item)
+            @php
+                $itemPattern = $item['pattern'] ?? null;
+            @endphp
             <a
-                class="nav-link {{ request()->routeIs($item['pattern']) ? 'active' : '' }}"
+                class="nav-link {{ $itemPattern && request()->routeIs($itemPattern) ? 'active' : '' }}"
                 href="{{ route($item['route']) }}"
                 title="{{ $item['label'] }}"
                 aria-label="{{ $item['label'] }}"
@@ -74,6 +137,66 @@
             </a>
         @endforeach
     </nav>
+
+    <div class="admin-cms-section-label">Navigation</div>
+    <div class="admin-cms-groups">
+        @foreach ($navGroups as $group)
+            @php
+                $currentSection = request()->routeIs('admin.cms.section') ? request()->route('section') : null;
+                $groupActive = collect($group['children'] ?? [])->contains(function (array $child) use ($currentSection): bool {
+                    $childPattern = $child['pattern'] ?? null;
+                    $childSection = $child['params']['section'] ?? null;
+
+                    if ($childPattern && request()->routeIs($childPattern)) {
+                        return true;
+                    }
+
+                    return is_string($currentSection) && $childSection === $currentSection;
+                });
+            @endphp
+            <div class="admin-cms-group {{ $groupActive ? 'is-open' : '' }}" data-cms-group="{{ $group['key'] }}" data-cms-open="{{ $groupActive ? 'true' : 'false' }}">
+                <div class="admin-cms-group-head">
+                    <button
+                        type="button"
+                        class="admin-cms-group-link {{ $groupActive ? 'active' : '' }}"
+                        data-cms-group-toggle="{{ $group['key'] }}"
+                        aria-expanded="{{ $groupActive ? 'true' : 'false' }}"
+                        title="{{ $group['label'] }}"
+                        aria-label="{{ $group['label'] }}"
+                    >
+                        <span class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="admin-nav-icon">{!! $icons[$group['icon']] !!}</span>
+                            <span class="admin-nav-label text-truncate">{{ $group['label'] }}</span>
+                        </span>
+                        <span class="admin-cms-group-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <div class="admin-cms-group-panel {{ $groupActive ? 'is-open' : '' }}" data-cms-panel="{{ $group['key'] }}">
+                    @foreach ($group['children'] as $child)
+                        @php
+                            $childSection = $child['params']['section'] ?? null;
+                            $childPattern = $child['pattern'] ?? null;
+                            $childActive = ($childPattern ? request()->routeIs($childPattern) : false) && ! $childSection;
+                            $childActive = $childActive || (is_string($currentSection) && $childSection === $currentSection);
+                        @endphp
+                        <a
+                            href="{{ route($child['route'], $child['params'] ?? []) }}"
+                            class="admin-cms-child-link {{ $childActive ? 'active' : '' }}"
+                            title="{{ $child['label'] }}"
+                            aria-label="{{ $child['label'] }}"
+                        >
+                            <span class="admin-nav-icon">{!! $icons[$child['icon']] !!}</span>
+                            <span class="admin-nav-label">{{ $child['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+    </div>
 
     <div class="mt-auto pt-3">
         <form method="post" action="{{ route('admin.logout') }}">

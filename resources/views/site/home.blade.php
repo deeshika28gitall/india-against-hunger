@@ -2,92 +2,64 @@
 
 @section('content')
     @php
-        $heroCtaText = $hero['cta_text'] ?? 'Donate Food';
-        $heroCtaUrl = $hero['cta_url'] ?? route('donate');
-        $heroSecondaryCtaText = $hero['secondary_cta_text'] ?? 'Become a Volunteer';
-        $heroSecondaryCtaUrl = $hero['secondary_cta_url'] ?? route('volunteer');
-        $heroImage = $hero['image_path'] ?? null;
-        $heroImageUrl = $heroImage ? \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($heroImage, '/')) : null;
-        $heroImageAlt = $hero['image_alt'] ?? 'India Against Hunger hero image';
         $contactEmail = $contact['email'] ?? 'info@indiaagainsthunger.org';
         $contactPhone = $contact['phone'] ?? '+91 00000 00000';
         $contactAddress = $contact['address'] ?? 'Pan-India community outreach network';
+        $resolveMediaUrl = function (?string $path): string {
+            if (! $path) {
+                return asset('images/homepage-hero-food-distribution.jpg');
+            }
+
+            $storedPath = ltrim($path, '/');
+
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($storedPath)) {
+                return \Illuminate\Support\Facades\Storage::disk('public')->url($storedPath);
+            }
+
+            if (\Illuminate\Support\Str::startsWith($storedPath, 'images/')) {
+                return asset($storedPath);
+            }
+
+            return asset('images/homepage-hero-food-distribution.jpg');
+        };
 
         $aboutHighlights = [
-            ['title' => 'Food first', 'text' => $about['highlight_1_text'] ?? 'Collecting and redirecting surplus food to communities that need it most.', 'icon' => '+', 'tone' => 'orange'],
-            ['title' => 'Community led', 'text' => $about['highlight_2_text'] ?? 'Volunteer-powered outreach that keeps local response human and responsive.', 'icon' => '↗', 'tone' => 'green'],
-            ['title' => 'Transparent CMS', 'text' => $about['highlight_3_text'] ?? 'Editable public content that keeps the story current without changing the site structure.', 'icon' => '✓', 'tone' => 'orange'],
-        ];
-
-        $heroSignals = [
-            ['title' => $hero['signal_1_title'] ?? 'Food relief', 'text' => $hero['signal_1_text'] ?? 'Donations and distribution campaigns', 'icon' => '↑', 'tone' => 'orange'],
-            ['title' => $hero['signal_2_title'] ?? 'Volunteer network', 'text' => $hero['signal_2_text'] ?? 'Community action across India', 'icon' => '↗', 'tone' => 'green'],
-            ['title' => $hero['signal_3_title'] ?? 'Live updates', 'text' => $hero['signal_3_text'] ?? 'CMS-managed public storytelling', 'icon' => '◎', 'tone' => 'orange'],
+            ['title' => $aboutPreview['highlight_1_title'] ?? 'Food first', 'text' => $aboutPreview['highlight_1_text'] ?? 'Collecting and redirecting surplus food to communities that need it most.', 'icon' => '+', 'tone' => 'orange'],
+            ['title' => $aboutPreview['highlight_2_title'] ?? 'Community led', 'text' => $aboutPreview['highlight_2_text'] ?? 'Volunteer-powered outreach that keeps local response human and responsive.', 'icon' => '↗', 'tone' => 'green'],
+            ['title' => $aboutPreview['highlight_3_title'] ?? 'Transparent CMS', 'text' => $aboutPreview['highlight_3_text'] ?? 'Editable public content that keeps the story current without changing the site structure.', 'icon' => '✓', 'tone' => 'orange'],
         ];
 
         $impactIcons = ['🍲', '🌱', '🤝', '📍'];
     @endphp
 
-    <section class="py-5">
-        <div class="container py-lg-4">
-            <div class="hero-panel rounded-5 p-4 p-lg-5">
-                <div class="row align-items-center g-5 position-relative">
-                    <div class="col-lg-7">
-                        <span class="section-chip mb-3">India Against Hunger</span>
-                        <h1 class="display-4 fw-bold section-title mb-3">
-                            {{ $hero['headline'] ?? 'Fighting hunger across India with warmth, trust, and action.' }}
-                        </h1>
-                        <p class="lead section-muted mb-4 pe-lg-5">
-                            {{ $hero['subheadline'] ?? 'A human-centered public website for food collection, distribution, volunteers, and impact stories, all driven by CMS content.' }}
+    <section class="hero-landing pt-0 pb-4 pb-lg-5">
+        <div class="hero-landing__bg" style="--hero-bg: url('{{ $hero['background_url'] }}');">
+            <div class="container hero-landing__content pt-4 pt-lg-4 pb-4 pb-lg-5">
+                <div class="hero-landing__inner">
+                    @if ($hero['show_badge'])
+                        <span class="hero-badge mb-3">{{ $hero['badge_text'] }}</span>
+                    @endif
+                    <h1 class="hero-title mb-3">
+                        {!! $hero['heading_html'] !!}
+                    </h1>
+                    @if ($hero['show_description'])
+                        <p class="hero-subtitle mb-4">
+                            {{ $hero['description'] }}
                         </p>
-                        <div class="d-flex flex-wrap gap-3 mb-4">
-                            <a href="{{ $heroCtaUrl }}" class="btn btn-iaih-primary btn-lg">{{ $heroCtaText }}</a>
-                            <a href="{{ $heroSecondaryCtaUrl }}" class="btn btn-iaih-outline btn-lg">{{ $heroSecondaryCtaText }}</a>
-                        </div>
-                        <div class="hero-trust-grid">
-                            <div class="hero-trust-item">
-                                <strong>Orange-led urgency</strong>
-                                <span>Immediate action for hunger relief</span>
-                            </div>
-                            <div class="hero-trust-item">
-                                <strong>Green-led hope</strong>
-                                <span>Growth, resilience, and community care</span>
-                            </div>
-                            <div class="hero-trust-item">
-                                <strong>CMS driven</strong>
-                                <span>Content can be updated without changing code</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-5 hero-visual">
-                        <div class="content-card p-4 p-lg-4">
-                            @if ($heroImageUrl)
-                                <img class="media-thumb w-100 mb-4" src="{{ $heroImageUrl }}" alt="{{ $heroImageAlt }}">
-                            @else
-                                <div class="media-thumb d-grid place-items-center text-muted mb-4">Hero image</div>
-                            @endif
-                            <div class="d-flex justify-content-between align-items-start mb-4">
-                                <div>
-                                    <div class="eyebrow mb-2">CMS Driven</div>
-                                    <div class="fw-bold">Hero banner, CTA, and messaging stay editable from the admin panel</div>
+                    @endif
+                    @if (! empty($hero['support_line']))
+                        <p class="hero-trust-line mb-4">{{ $hero['support_line'] }}</p>
+                    @endif
+                    @if ($hero['show_stats'])
+                        <div class="hero-stat-grid">
+                            @foreach ($hero['statistics'] as $stat)
+                                <div class="hero-stat-card">
+                                    <div class="hero-stat-value">{{ $stat['number'] }}</div>
+                                    <div class="hero-stat-label">{{ $stat['label'] }}</div>
                                 </div>
-                                <span class="badge rounded-pill badge-soft badge-orange">Live</span>
-                            </div>
-                            <div class="d-grid gap-3">
-                                @foreach ($heroSignals as $signal)
-                                    <div class="feature-card p-3">
-                                        <div class="d-flex gap-3 align-items-start">
-                                            <span class="feature-badge feature-badge--{{ $signal['tone'] }}">{{ $signal['icon'] ?? '+' }}</span>
-                                            <div>
-                                                <div class="fw-bold">{{ $signal['title'] }}</div>
-                                                <div class="small text-secondary">{{ $signal['text'] }}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
+                            @endforeach
                         </div>
-                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -95,15 +67,15 @@
 
     <section class="py-4">
         <div class="container">
-            @include('site.partials.section-heading', ['title' => 'About Preview', 'subtitle' => 'Who We Are'])
+            @include('site.partials.section-heading', ['title' => $aboutPreview['title'] ?? 'About Preview', 'subtitle' => $aboutPreview['subtitle'] ?? 'Who We Are'])
             <div class="row g-4 align-items-stretch">
                         <div class="col-lg-7">
                             <div class="content-card p-4 p-lg-5 h-100">
                         <p class="mb-3">
-                            {{ $about['intro'] ?? 'India Against Hunger is a non-profit organization dedicated to reducing hunger by collecting food donations and distributing food to needy people living on streets, in slums, shelters, orphanages, old-age homes, and underserved communities across India.' }}
+                            {{ $aboutPreview['intro'] ?? 'India Against Hunger is a non-profit organization dedicated to reducing hunger by collecting food donations and distributing food to needy people living on streets, in slums, shelters, orphanages, old-age homes, and underserved communities across India.' }}
                         </p>
                         <p class="section-muted mb-0">
-                            {{ $about['summary'] ?? 'The public website is designed to reflect CMS-managed content, giving administrators a simple way to update the organization’s story, mission, and impact.' }}
+                            {{ $aboutPreview['summary'] ?? 'The public website is designed to reflect CMS-managed content, giving administrators a simple way to update the organization’s story, mission, and impact.' }}
                         </p>
                             </div>
                         </div>
@@ -130,7 +102,7 @@
         <div class="container py-4">
             @include('site.partials.section-heading', ['title' => 'Mission & Vision', 'subtitle' => 'Our Purpose'])
             <div class="row g-4">
-                @forelse ($missionItems as $item)
+                @foreach ($missionItems as $item)
                     <div class="col-md-6 col-xl-4">
                         <div class="info-card h-100 p-4">
                             <div class="category-badge mb-3">{{ $item->section_key }}</div>
@@ -138,11 +110,7 @@
                             <p class="section-muted mb-0">{{ $item->content }}</p>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">CMS-managed mission and vision entries will appear here.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
@@ -151,7 +119,7 @@
         <div class="container py-4">
             @include('site.partials.section-heading', ['title' => 'Impact Statistics', 'subtitle' => 'Measuring Change'])
             <div class="row g-3">
-                @forelse ($statistics as $stat)
+                @foreach ($statistics as $stat)
                     <div class="col-6 col-lg-3">
                         <div class="stat-card p-4 h-100">
                             <div class="d-flex align-items-start justify-content-between mb-4">
@@ -162,20 +130,19 @@
                             <div class="stat-label mt-2">{{ $stat->label }}</div>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">Impact statistics will be managed from the CMS.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $programsSection['title'] ?? 'Food Distribution Programs', 'subtitle' => $programsSection['subtitle'] ?? 'Current Outreach'])
+            @include('site.partials.section-heading', ['title' => $programsPreview['title'] ?? 'Food Distribution Programs', 'subtitle' => $programsPreview['subtitle'] ?? 'Current Outreach'])
+            @if (! empty($programsPreview['intro'] ?? null))
+                <p class="section-muted mb-4">{{ $programsPreview['intro'] }}</p>
+            @endif
             <div class="row g-4 align-items-stretch">
-                @forelse ($programs as $program)
+                @foreach ($programs as $program)
                     <div class="col-md-6 col-lg-4">
                         <div class="story-card h-100 overflow-hidden">
                             <div class="p-4 h-100 d-flex flex-column">
@@ -188,27 +155,22 @@
                             </div>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">Programs will appear here once campaigns are added in the admin panel.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
 
     <section class="py-4">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $storiesSection['title'] ?? 'Success Stories', 'subtitle' => $storiesSection['subtitle'] ?? 'Community Impact'])
+            @include('site.partials.section-heading', ['title' => $storiesPreview['title'] ?? 'Success Stories', 'subtitle' => $storiesPreview['subtitle'] ?? 'Community Impact'])
+            @if (! empty($storiesPreview['intro'] ?? null))
+                <p class="section-muted mb-4">{{ $storiesPreview['intro'] }}</p>
+            @endif
             <div class="row g-4">
-                @forelse ($stories as $story)
+                @foreach ($stories as $story)
                     <div class="col-md-6 col-lg-4">
                         <div class="story-card h-100 overflow-hidden">
-                            @if ($story->image_path)
-                                <img class="media-thumb w-100" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($story->image_path, '/')) }}" alt="{{ $story->title }}">
-                            @else
-                                <div class="media-thumb d-grid place-items-center text-muted">Story image</div>
-                            @endif
+                            <img class="media-thumb w-100" src="{{ $story->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($story->image_path, '/')) : asset('images/homepage-hero-food-distribution.jpg') }}" alt="{{ $story->title }}">
                             <div class="p-4">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <span class="category-badge">Story</span>
@@ -219,11 +181,7 @@
                             </div>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">Success stories will be shown here after CMS updates.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
@@ -232,25 +190,13 @@
         <div class="container py-4">
             @include('site.partials.section-heading', ['title' => $gallerySection['title'] ?? 'Gallery Preview', 'subtitle' => $gallerySection['subtitle'] ?? 'Moments on the Ground'])
             <div class="row g-4">
-                @forelse ($galleryItems as $item)
+                @foreach ($galleryItems as $item)
                     <div class="col-6 col-lg-4">
                         <div class="gallery-card overflow-hidden h-100">
-                            @if ($item->file_path)
-                                <img class="media-thumb w-100" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($item->file_path, '/')) }}" alt="{{ $item->title }}">
-                            @else
-                                <div class="media-thumb d-grid place-items-center text-muted">Gallery media</div>
-                            @endif
-                            <div class="p-3 p-lg-4">
-                                <div class="fw-bold">{{ $item->title }}</div>
-                                <div class="small text-secondary">{{ $item->caption ?? 'Gallery item' }}</div>
-                            </div>
+                            <img class="media-thumb w-100" src="{{ $resolveMediaUrl($item->file_path) }}" alt="{{ $item->title ?? 'Gallery image' }}">
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">Gallery items will be displayed here from the admin panel.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
@@ -280,9 +226,12 @@
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $testimonialsSection['title'] ?? 'Testimonials', 'subtitle' => $testimonialsSection['subtitle'] ?? 'Voices From the Community'])
+            @include('site.partials.section-heading', ['title' => $testimonialsPreview['title'] ?? 'Testimonials', 'subtitle' => $testimonialsPreview['subtitle'] ?? 'Voices From the Community'])
+            @if (! empty($testimonialsPreview['intro'] ?? null))
+                <p class="section-muted mb-4">{{ $testimonialsPreview['intro'] }}</p>
+            @endif
             <div class="row g-4">
-                @forelse ($testimonials as $testimonial)
+                @foreach ($testimonials as $testimonial)
                     <div class="col-lg-4">
                         <div class="testimonial-card p-4 h-100">
                             <div class="d-flex gap-3 align-items-center mb-3">
@@ -295,11 +244,7 @@
                             <p class="mb-0 section-muted">{{ $testimonial->message }}</p>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="content-card p-4">Testimonials will appear after CMS publication.</div>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
     </section>
