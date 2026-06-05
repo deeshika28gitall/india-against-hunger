@@ -12,8 +12,14 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\HomepageCmsController;
 use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\HeroStatisticController;
+use App\Http\Controllers\Admin\NavbarLinkController;
+use App\Http\Controllers\Admin\NavbarSettingController;
+use App\Http\Controllers\Admin\FooterLinkController;
+use App\Http\Controllers\Admin\FooterSettingController;
 use App\Http\Controllers\Admin\MissionVisionController;
+use App\Http\Controllers\Admin\OriginPressSectionController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\StatisticController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SuccessStoryController;
@@ -40,10 +46,16 @@ Route::middleware(['web', 'auth', 'admin'])
         Route::resource('hero-statistics', HeroStatisticController::class)->except(['show']);
         Route::resource('mission-visions', MissionVisionController::class)->except(['show']);
         Route::resource('statistics', StatisticController::class)->except(['show']);
+        Route::resource('origin-press-sections', OriginPressSectionController::class)->except(['show']);
         Route::resource('success-stories', SuccessStoryController::class)->except(['show']);
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
         Route::resource('contact-enquiries', ContactEnquiryController::class)->except(['show']);
         Route::resource('settings', SettingsController::class)->except(['show']);
+        Route::resource('site-layout/navbar-settings', NavbarSettingController::class)->except(['show']);
+        Route::resource('site-layout/navbar-links', NavbarLinkController::class)->except(['show']);
+        Route::resource('site-layout/footer-settings', FooterSettingController::class)->except(['show']);
+        Route::resource('site-layout/footer-links', FooterLinkController::class)->except(['show']);
+        Route::resource('site-layout/social-links', SocialLinkController::class)->except(['show']);
 
         Route::prefix('homepage')->as('homepage.')->group(function (): void {
             Route::get('hero', [HomepageCmsController::class, 'show'])->defaults('page', 'hero')->name('hero');
@@ -52,7 +64,7 @@ Route::middleware(['web', 'auth', 'admin'])
             Route::put('about-preview', [HomepageCmsController::class, 'update'])->defaults('page', 'about-preview')->name('about-preview.update');
             Route::get('mission-vision', [HomepageCmsController::class, 'show'])->defaults('page', 'mission-vision')->name('mission-vision');
             Route::get('impact-statistics', [HomepageCmsController::class, 'show'])->defaults('page', 'impact-statistics')->name('impact-statistics');
-            Route::get('programs', [HomepageCmsController::class, 'show'])->defaults('page', 'programs')->name('programs');
+            Route::get('origin-press', [HomepageCmsController::class, 'show'])->defaults('page', 'origin-press')->name('origin-press');
             Route::get('success-stories', [HomepageCmsController::class, 'show'])->defaults('page', 'success-stories')->name('success-stories');
             Route::get('gallery-preview', [HomepageCmsController::class, 'show'])->defaults('page', 'gallery-preview')->name('gallery-preview');
             Route::get('volunteer-cta', [HomepageCmsController::class, 'show'])->defaults('page', 'volunteer-cta')->name('volunteer-cta');

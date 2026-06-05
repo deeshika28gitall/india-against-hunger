@@ -42,7 +42,7 @@ class SuccessStoryController extends AdminResourceController
 
     protected function fileFields(): array
     {
-        return ['image_path' => 'success-stories'];
+        return ['image_path' => 'homepage/success-stories'];
     }
 
     protected function rules(?Model $record = null): array

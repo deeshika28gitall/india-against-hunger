@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Campaign;
 use App\Models\Gallery;
 use App\Models\HeroSection;
 use App\Models\HeroStatistic;
@@ -35,7 +34,6 @@ class CmsController extends Controller
                     ['label' => 'Active', 'path' => 'is_active', 'type' => 'boolean'],
                 ]],
                 ['label' => 'About Preview', 'description' => 'Homepage about teaser content.', 'type' => 'settings', 'section' => 'about_preview'],
-                ['label' => 'Programs Preview', 'description' => 'Homepage programs teaser content.', 'type' => 'settings', 'section' => 'programs_preview'],
                 ['label' => 'Success Stories Preview', 'description' => 'Homepage success story intro and teaser copy.', 'type' => 'settings', 'section' => 'success_stories_preview'],
                 ['label' => 'Testimonials Preview', 'description' => 'Homepage testimonial intro and teaser copy.', 'type' => 'settings', 'section' => 'testimonials_preview'],
             ],
@@ -60,20 +58,6 @@ class CmsController extends Controller
                     ['label' => 'Value', 'path' => 'value'],
                     ['label' => 'Active', 'path' => 'is_active', 'type' => 'boolean'],
                 ]],
-            ],
-        ],
-        'programs' => [
-            'title' => 'Programs CMS',
-            'subtitle' => 'Manage program hero content and active program cards.',
-            'rows' => [
-                ['label' => 'Programs Hero', 'description' => 'Top section for the programs page.', 'type' => 'settings', 'section' => 'programs_hero'],
-                ['label' => 'Program Cards', 'description' => 'CRUD for campaign / program cards.', 'type' => 'resource', 'routePrefix' => 'admin.campaigns', 'model' => Campaign::class, 'columns' => [
-                    ['label' => 'ID', 'path' => 'id', 'type' => 'number'],
-                    ['label' => 'Title', 'path' => 'title'],
-                    ['label' => 'Slug', 'path' => 'slug'],
-                    ['label' => 'Status', 'path' => 'status'],
-                ]],
-                ['label' => 'Program Details', 'description' => 'Supporting narrative and detail content.', 'type' => 'settings', 'section' => 'program_details'],
             ],
         ],
         'gallery' => [
@@ -134,10 +118,6 @@ class CmsController extends Controller
         'about_hero' => 'About Hero',
         'about_preview' => 'About Preview',
         'about_section' => 'About Content',
-        'programs_hero' => 'Programs Hero',
-        'programs_preview' => 'Programs Preview',
-        'programs_section' => 'Programs Section',
-        'program_details' => 'Program Details',
         'gallery_hero' => 'Gallery Hero',
         'volunteer_hero' => 'Volunteer Hero',
         'volunteer_content' => 'Volunteer Content',

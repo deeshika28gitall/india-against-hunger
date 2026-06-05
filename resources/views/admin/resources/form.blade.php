@@ -46,15 +46,21 @@
                                 ->first();
                         }
 
-                        $resolveMediaUrl = function (?string $path): ?string {
+                        $resolveMediaUrl = function (?string $path) use ($record): ?string {
                             if (! $path) {
                                 return null;
                             }
 
                             $storedPath = ltrim($path, '/');
 
+                            if ($record && is_callable([$record::class, 'resolveMediaUrl'])) {
+                                return $record::resolveMediaUrl($storedPath);
+                            }
+
                             if (\Illuminate\Support\Facades\Storage::disk('public')->exists($storedPath)) {
-                                return \Illuminate\Support\Facades\Storage::disk('public')->url($storedPath);
+                                $url = \Illuminate\Support\Facades\Storage::disk('public')->url($storedPath);
+
+                                return parse_url($url, PHP_URL_PATH) ?: $url;
                             }
 
                             if (\Illuminate\Support\Str::startsWith($storedPath, 'images/')) {

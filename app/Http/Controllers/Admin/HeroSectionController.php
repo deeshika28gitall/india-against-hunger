@@ -73,7 +73,7 @@ class HeroSectionController extends AdminResourceController
     protected function fileFields(): array
     {
         return [
-            'image_path' => 'hero-sections',
+            'image_path' => 'homepage/hero',
         ];
     }
 

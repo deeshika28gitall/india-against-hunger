@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 abstract class AdminResourceController extends Controller
@@ -174,7 +175,7 @@ abstract class AdminResourceController extends Controller
 
     protected function storeFile(UploadedFile $file, string $directory): string
     {
-        return $file->store($directory, 'public');
+        return Storage::disk('public')->putFile($directory, $file);
     }
 
     protected function findRecord(int $id): Model

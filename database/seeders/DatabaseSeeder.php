@@ -18,7 +18,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminUserSeeder::class,
             HeroCmsSeeder::class,
+            SiteLayoutSeeder::class,
             SiteSettingsSeeder::class,
+            OriginPressSectionSeeder::class,
             PublicContentSeeder::class,
         ]);
     }

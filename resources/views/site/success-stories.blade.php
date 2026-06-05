@@ -8,8 +8,11 @@
                 @forelse ($stories as $story)
                     <div class="col-md-6 col-lg-4">
                         <div class="story-card h-100 overflow-hidden">
-                            @if ($story->image_path)
-                                <img class="media-thumb w-100" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($story->image_path, '/')) }}" alt="{{ $story->title }}">
+                            @php
+                                $storyImage = \App\Models\SuccessStory::resolveMediaUrl($story->image_path);
+                            @endphp
+                            @if ($storyImage)
+                                <img class="media-thumb w-100" src="{{ $storyImage }}" alt="{{ $story->title }}">
                             @else
                                 <div class="media-thumb d-grid place-items-center text-muted">Story image</div>
                             @endif

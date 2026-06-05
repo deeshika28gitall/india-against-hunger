@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactEnquiry;
+use App\Models\FooterLink;
+use App\Models\FooterSetting;
+use App\Models\NavbarLink;
+use App\Models\NavbarSetting;
 use App\Models\HeroSection;
 use App\Models\HeroStatistic;
 use App\Models\Gallery;
 use App\Models\MissionVision;
-use App\Models\Campaign;
+use App\Models\OriginPressSection;
 use App\Models\SiteSetting;
 use App\Models\Statistic;
 use App\Models\SuccessStory;
 use App\Models\Testimonial;
+use App\Models\SocialLink;
 use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +30,28 @@ class SiteController extends Controller
         $hero = $this->heroData();
         $missionItems = MissionVision::query()->where('is_active', true)->orderBy('sort_order')->get();
         $statistics = Statistic::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $programs = Campaign::query()->whereIn('status', ['active', 'completed', 'paused', 'draft'])->latest()->limit(3)->get();
+        $originPressItems = OriginPressSection::query()
+            ->with(['links' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('id')])
+            ->where('is_active', true)
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->latest('updated_at')
+            ->get();
         $stories = SuccessStory::query()->where('is_featured', true)->latest('published_at')->limit(3)->get();
-        $galleryItems = Gallery::query()->where('is_featured', true)->orderBy('sort_order')->latest()->limit(6)->get();
+        $galleryQuery = Gallery::query();
+
+        if (Schema::hasColumn((new Gallery())->getTable(), 'is_active')) {
+            $galleryQuery->where('is_active', true);
+        }
+
+        $galleryPreviewItems = $galleryQuery
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Gallery $item): bool => filled(Gallery::resolveMediaUrl($item->file_path)))
+            ->take(5)
+            ->values();
         $testimonials = Testimonial::query()->where('is_published', true)->latest('published_at')->limit(3)->get();
 
         if ($missionItems->isEmpty()) {
@@ -38,16 +62,12 @@ class SiteController extends Controller
             $statistics = collect($this->fallbackImpactStatistics());
         }
 
-        if ($programs->isEmpty()) {
-            $programs = collect($this->fallbackPrograms());
+        if ($originPressItems->isEmpty()) {
+            $originPressItems = collect($this->fallbackOriginPressItems());
         }
 
         if ($stories->isEmpty()) {
             $stories = collect($this->fallbackSuccessStories());
-        }
-
-        if ($galleryItems->isEmpty()) {
-            $galleryItems = collect($this->fallbackGalleryItems());
         }
 
         if ($testimonials->isEmpty()) {
@@ -59,21 +79,23 @@ class SiteController extends Controller
             'hero' => $hero,
             'aboutPreview' => $this->settings('about_preview'),
             'aboutHighlights' => $this->aboutHighlights($this->settings('about_preview')),
-            'programsPreview' => $this->settings('programs_preview'),
             'storiesPreview' => $this->settings('success_stories_preview'),
             'testimonialsPreview' => $this->settings('testimonials_preview'),
             'gallerySection' => $this->settings('gallery_section'),
+            'originPressSection' => [
+                'badge' => data_get($originPressItems->first(), 'section_badge', 'ORIGIN / PRESS'),
+                'heading' => data_get($originPressItems->first(), 'section_heading', 'Origin / Press Section'),
+                'description' => data_get($originPressItems->first(), 'short_description', 'Where the organization began, the press references that shaped the journey, and the story behind the work.'),
+            ],
             'volunteerCta' => $this->settings('volunteer_cta'),
             'donationCta' => $this->settings('donation_cta'),
             'contactSection' => $this->settings('contact_section'),
             'contact' => $this->settings('contact_information'),
-            'footer' => $this->settings('footer_settings'),
-            'social' => $this->settings('social_media_links'),
             'missionItems' => $missionItems,
             'statistics' => $statistics,
-            'programs' => $programs,
+            'originPressItems' => $originPressItems,
             'stories' => $stories,
-            'galleryItems' => $galleryItems,
+            'galleryPreviewItems' => $galleryPreviewItems,
             'testimonials' => $testimonials,
         ]));
     }
@@ -93,14 +115,6 @@ class SiteController extends Controller
         return view('site.mission', $this->pageData([
             'title' => 'Our Mission',
             'missionItems' => MissionVision::query()->where('is_active', true)->orderBy('sort_order')->get(),
-        ]));
-    }
-
-    public function programs()
-    {
-        return view('site.programs', $this->pageData([
-            'title' => 'Food Distribution Programs',
-            'programs' => Campaign::query()->latest()->paginate(9),
         ]));
     }
 
@@ -193,21 +207,139 @@ class SiteController extends Controller
 
     private function pageData(array $data): array
     {
+        $navbarSettings = $this->layoutNavbarSettings();
+        $footerSettings = $this->layoutFooterSettings();
+
         return array_merge([
-            'navLinks' => [
-                ['label' => 'Home', 'route' => 'home'],
-                ['label' => 'About', 'route' => 'about'],
-                ['label' => 'Programs', 'route' => 'programs'],
-                ['label' => 'Gallery', 'route' => 'gallery'],
-                ['label' => 'Volunteer', 'route' => 'volunteer'],
-                ['label' => 'Donate', 'route' => 'donate'],
-                ['label' => 'Contact', 'route' => 'contact'],
-            ],
-            'socialLinks' => $this->settings('social_media_links'),
-            'footerSettings' => $this->settings('footer_settings'),
+            'navbarSettings' => $navbarSettings,
+            'navbarLinks' => $this->layoutLinks(NavbarLink::class),
+            'navLinks' => $this->layoutLinks(NavbarLink::class),
+            'footerSettings' => $footerSettings,
+            'footerLinks' => $this->layoutLinks(FooterLink::class),
+            'socialLinks' => $this->layoutSocialLinks(),
             'contactInformation' => $this->settings('contact_information'),
             'siteName' => config('app.name'),
         ], $data);
+    }
+
+    private function layoutNavbarSettings(): array
+    {
+        if (! Schema::hasTable((new NavbarSetting())->getTable())) {
+            return [
+                'logo_path' => null,
+                'logo_url' => null,
+                'site_name' => config('app.name'),
+                'tagline' => null,
+                'is_active' => true,
+            ];
+        }
+
+        $record = NavbarSetting::query()->where('is_active', true)->orderByDesc('updated_at')->orderByDesc('id')->first();
+
+        if (! $record) {
+            return [
+                'logo_path' => null,
+                'logo_url' => null,
+                'site_name' => config('app.name'),
+                'tagline' => null,
+                'is_active' => true,
+            ];
+        }
+
+        return [
+            'logo_path' => $record->logo_path,
+            'logo_url' => NavbarSetting::resolveMediaUrl($record->logo_path),
+            'site_name' => filled(trim((string) $record->site_name)) ? trim((string) $record->site_name) : null,
+            'tagline' => $record->tagline,
+            'is_active' => (bool) $record->is_active,
+        ];
+    }
+
+    private function layoutFooterSettings(): array
+    {
+        if (! Schema::hasTable((new FooterSetting())->getTable())) {
+            return [
+                'logo_path' => null,
+                'logo_url' => null,
+                'site_name' => config('app.name'),
+                'description' => 'Fighting hunger with dignity and care',
+                'contact_email' => 'info@indiaagainsthunger.org',
+                'contact_phone' => '+91 00000 00000',
+                'address' => 'India-wide operations',
+                'copyright_text' => '© '.now()->year.' '.config('app.name').'. All rights reserved.',
+                'is_active' => true,
+            ];
+        }
+
+        $record = FooterSetting::query()->where('is_active', true)->orderByDesc('updated_at')->orderByDesc('id')->first();
+
+        if (! $record) {
+            return [
+                'logo_path' => null,
+                'logo_url' => null,
+                'site_name' => config('app.name'),
+                'description' => 'Fighting hunger with dignity and care',
+                'contact_email' => 'info@indiaagainsthunger.org',
+                'contact_phone' => '+91 00000 00000',
+                'address' => 'India-wide operations',
+                'copyright_text' => '© '.now()->year.' '.config('app.name').'. All rights reserved.',
+                'is_active' => true,
+            ];
+        }
+
+        return [
+            'logo_path' => $record->logo_path,
+            'logo_url' => FooterSetting::resolveMediaUrl($record->logo_path),
+            'site_name' => $record->site_name ?: config('app.name'),
+            'description' => $record->description,
+            'contact_email' => $record->contact_email,
+            'contact_phone' => $record->contact_phone,
+            'address' => $record->address,
+            'copyright_text' => $record->copyright_text,
+            'is_active' => (bool) $record->is_active,
+        ];
+    }
+
+    private function layoutLinks(string $modelClass): array
+    {
+        if (! Schema::hasTable((new $modelClass())->getTable())) {
+            return [];
+        }
+
+        return $modelClass::query()
+            ->where('is_active', true)
+            ->where('url', '!=', '/programs')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($link): array => [
+                'label' => $link->label,
+                'url' => $link->url,
+                'sort_order' => $link->sort_order,
+                'is_active' => (bool) $link->is_active,
+            ])
+            ->all();
+    }
+
+    private function layoutSocialLinks(): array
+    {
+        if (! Schema::hasTable((new SocialLink())->getTable())) {
+            return [];
+        }
+
+        return SocialLink::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (SocialLink $link): array => [
+                'platform_name' => $link->platform_name,
+                'icon_class' => $link->icon_class,
+                'url' => $link->url,
+                'sort_order' => $link->sort_order,
+                'is_active' => (bool) $link->is_active,
+            ])
+            ->all();
     }
 
     private function settings(string $group): array
@@ -296,7 +428,7 @@ class SiteController extends Controller
             return $this->fallbackHeroData();
         }
 
-        $heroImage = $this->mediaUrl($heroSection->image_path) ?? asset('images/homepage-hero-food-distribution.jpg');
+        $heroImage = HeroSection::resolveMediaUrl($heroSection->image_path) ?? asset('images/homepage-hero-food-distribution.jpg');
         $heading = trim((string) ($heroSection->heading ?: ''));
         $heading = $heading !== '' ? $heading : 'Fighting Hunger Across India';
         $statistics = $heroSection->statistics
@@ -375,12 +507,35 @@ class SiteController extends Controller
         ];
     }
 
-    private function fallbackPrograms(): array
+    private function fallbackOriginPressItems(): array
     {
         return [
-            (object) ['title' => 'Daily Meal Distribution', 'description' => 'Regular meal service for shelters, night-stay communities, and other food-insecure groups.', 'status' => 'active'],
-            (object) ['title' => 'Community Food Drives', 'description' => 'Volunteer-led drives that collect and redirect surplus food to local partners.', 'status' => 'active'],
-            (object) ['title' => 'Emergency Food Support', 'description' => 'Rapid relief support for urgent needs after local disruptions or crises.', 'status' => 'active'],
+            (object) [
+                'section_badge' => 'ORIGIN / PRESS',
+                'section_heading' => 'Where the story began',
+                'short_description' => 'A brief look at the background story and the coverage that helped shape the organization’s public journey.',
+                'story_title' => 'Started through local food relief efforts',
+                'story_details' => 'The organization began with volunteers coordinating food support for local communities before expanding through wider partnerships and public awareness.',
+                'image_path' => 'images/homepage-hero-food-distribution.jpg',
+                'links' => [
+                    ['label' => 'Read more', 'url' => 'https://www.google.com/search?q=India+Against+Hunger', 'icon_class' => null, 'sort_order' => 0, 'is_active' => true],
+                    ['label' => 'Facebook Post', 'url' => 'https://facebook.com', 'icon_class' => null, 'sort_order' => 1, 'is_active' => true],
+                ],
+                'is_featured' => true,
+            ],
+            (object) [
+                'section_badge' => 'ORIGIN / PRESS',
+                'section_heading' => 'Where the story began',
+                'short_description' => 'A brief look at the background story and the coverage that helped shape the organization’s public journey.',
+                'story_title' => 'Community stories and social coverage',
+                'story_details' => 'Public posts and community coverage helped document the work, share updates, and connect new supporters to the mission.',
+                'image_path' => 'images/homepage-hero-food-distribution.jpg',
+                'links' => [
+                    ['label' => 'View on Facebook', 'url' => 'https://facebook.com', 'icon_class' => null, 'sort_order' => 0, 'is_active' => true],
+                    ['label' => 'Instagram', 'url' => 'https://instagram.com', 'icon_class' => null, 'sort_order' => 1, 'is_active' => true],
+                ],
+                'is_featured' => false,
+            ],
         ];
     }
 
@@ -460,6 +615,9 @@ class SiteController extends Controller
             return null;
         }
 
-        return Storage::disk('public')->url(ltrim($path, '/'));
+        $storedPath = ltrim($path, '/');
+        $url = Storage::disk('public')->url($storedPath);
+
+        return parse_url($url, PHP_URL_PATH) ?: $url;
     }
 }

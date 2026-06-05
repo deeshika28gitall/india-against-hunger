@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Campaign;
 use App\Models\Gallery;
 use App\Models\HeroSection;
 use App\Models\HeroStatistic;
 use App\Models\MissionVision;
+use App\Models\OriginPressSection;
 use App\Models\SiteSetting;
 use App\Models\Statistic;
 use App\Models\SuccessStory;
@@ -202,26 +202,24 @@ class HomepageCmsController extends Controller
                     ['label' => 'Created At', 'path' => 'created_at', 'type' => 'datetime'],
                 ],
             ],
-            'programs' => [
+            'origin-press' => [
                 'type' => 'resource',
-                'title' => 'Programs',
-                'subtitle' => 'Manage the homepage program cards shown in the outreach section.',
-                'routePrefix' => 'admin.campaigns',
-                'createRoute' => 'admin.campaigns.create',
-                'searchable' => ['title', 'slug', 'description', 'status'],
+                'title' => 'Origin / Press Section',
+                'subtitle' => 'Manage the origin story cards, images, and press links shown before Success Stories.',
+                'routePrefix' => 'admin.origin-press-sections',
+                'createRoute' => 'admin.origin-press-sections.create',
+                'searchable' => ['section_badge', 'section_heading', 'short_description', 'story_title', 'story_details'],
                 'columns' => [
                     ['label' => 'ID', 'path' => 'id', 'type' => 'number'],
-                    ['label' => 'Banner', 'path' => 'banner_path', 'type' => 'image', 'alt' => 'Program banner'],
-                    ['label' => 'Title', 'path' => 'title'],
-                    ['label' => 'Slug', 'path' => 'slug'],
-                    ['label' => 'Status', 'path' => 'status', 'type' => 'badge', 'map' => [
-                        'draft' => ['label' => 'Draft', 'class' => 'bg-secondary'],
-                        'active' => ['label' => 'Active', 'class' => 'bg-success'],
-                        'completed' => ['label' => 'Completed', 'class' => 'bg-primary'],
-                        'paused' => ['label' => 'Paused', 'class' => 'bg-warning text-dark'],
-                    ]],
-                    ['label' => 'Goal', 'path' => 'goal_amount', 'type' => 'money'],
-                    ['label' => 'Collected', 'path' => 'collected_amount', 'type' => 'money'],
+                    ['label' => 'Image', 'path' => 'image_path', 'type' => 'image', 'alt' => 'Origin / Press image'],
+                    ['label' => 'Badge', 'path' => 'section_badge', 'limit' => 28],
+                    ['label' => 'Heading', 'path' => 'section_heading', 'limit' => 34],
+                    ['label' => 'Story Title', 'path' => 'story_title', 'limit' => 40],
+                    ['label' => 'Links', 'path' => 'links_count', 'type' => 'number'],
+                    ['label' => 'Featured', 'path' => 'is_featured', 'type' => 'boolean'],
+                    ['label' => 'Active', 'path' => 'is_active', 'type' => 'boolean'],
+                    ['label' => 'Order', 'path' => 'sort_order', 'type' => 'number'],
+                    ['label' => 'Created At', 'path' => 'created_at', 'type' => 'datetime'],
                 ],
             ],
             'success-stories' => [
@@ -347,7 +345,7 @@ class HomepageCmsController extends Controller
             'hero-statistics' => HeroStatistic::query()->orderBy('sort_order')->latest('updated_at'),
             'mission-vision' => MissionVision::query()->orderBy('section_key')->orderBy('sort_order')->latest('updated_at'),
             'impact-statistics' => Statistic::query()->orderBy('section_key')->orderBy('sort_order')->latest('updated_at'),
-            'programs' => Campaign::query()->latest('updated_at'),
+            'origin-press' => OriginPressSection::query()->withCount('links')->orderByDesc('is_featured')->orderBy('sort_order')->latest('updated_at'),
             'success-stories' => SuccessStory::query()->latest('published_at'),
             'gallery-preview' => Gallery::query()->orderBy('sort_order')->latest('updated_at'),
             'testimonials' => Testimonial::query()->latest('published_at'),

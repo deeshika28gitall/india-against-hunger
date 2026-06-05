@@ -110,23 +110,66 @@
         </div>
     </section>
 
-    <section class="py-4 bg-cream">
+    <section class="py-4">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $programsPreview['title'] ?? '', 'subtitle' => $programsPreview['subtitle'] ?? ''])
-            @if (! empty($programsPreview['intro'] ?? null))
-                <p class="section-muted mb-4">{{ $programsPreview['intro'] }}</p>
+            @include('site.partials.section-heading', [
+                'title' => $originPressSection['heading'] ?? '',
+                'subtitle' => $originPressSection['badge'] ?? '',
+            ])
+            @if (! empty($originPressSection['description'] ?? null))
+                <p class="section-muted mb-4">{{ $originPressSection['description'] }}</p>
             @endif
-            <div class="row g-4 align-items-stretch">
-                @foreach ($programs as $program)
-                    <div class="col-md-6 col-lg-4">
-                        <div class="story-card h-100 overflow-hidden">
-                            <div class="p-4 h-100 d-flex flex-column">
-                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <span class="category-badge">{{ $program->status ?? 'active' }}</span>
-                                    <span class="stat-icon stat-icon--green">→</span>
+            <div class="row g-4">
+                @foreach ($originPressItems as $originPress)
+                    <div class="col-12">
+                        <div class="story-card overflow-hidden h-100">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-lg-5">
+                                    <div class="origin-press-media-frame h-100">
+                                        @php
+                                            $originPressImage = \App\Models\OriginPressSection::resolveMediaUrl($originPress->image_path);
+                                        @endphp
+                                        @if ($originPressImage)
+                                            <img class="origin-press-media" src="{{ $originPressImage }}" alt="{{ $originPress->story_title }}">
+                                        @else
+                                            <div class="origin-press-placeholder d-flex align-items-center justify-content-center text-center p-4 h-100">
+                                                <span>No image preview available</span>
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
-                                <h3 class="h5 fw-bold">{{ $program->title }}</h3>
-                                <p class="section-muted mb-0 flex-grow-1">{{ \Illuminate\Support\Str::limit($program->description ?? 'Program details will be maintained from the admin panel.', 120) }}</p>
+                                <div class="col-lg-7">
+                                    <div class="p-4 p-lg-5 h-100 d-flex flex-column justify-content-center">
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                            <span class="section-chip">{{ $originPress->section_badge ?? $originPressSection['badge'] ?? 'ORIGIN / PRESS' }}</span>
+                                            @if ($originPress->is_featured)
+                                                <span class="badge rounded-pill badge-soft">Featured</span>
+                                            @endif
+                                        </div>
+                                        <h3 class="section-title h2 mb-3">{{ $originPress->story_title }}</h3>
+                                        <p class="section-muted mb-4">{{ $originPress->story_details }}</p>
+                                        @php
+                                            $originPressLinks = collect($originPress->links ?? [])->filter(fn ($link) => (bool) data_get($link, 'is_active', true) && filled(data_get($link, 'url')));
+                                        @endphp
+                                        @if ($originPressLinks->isNotEmpty())
+                                            <div class="origin-press-links d-flex flex-wrap gap-2">
+                                                @foreach ($originPressLinks as $link)
+                                                    @php
+                                                        $linkLabel = data_get($link, 'label', 'Open link');
+                                                    @endphp
+                                                    <a
+                                                        href="{{ data_get($link, 'url') }}"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        class="btn btn-iaih-outline btn-sm"
+                                                    >
+                                                        {{ $linkLabel }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -145,7 +188,10 @@
                 @foreach ($stories as $story)
                     <div class="col-md-6 col-lg-4">
                         <div class="story-card h-100 overflow-hidden">
-                            <img class="media-thumb w-100" src="{{ $story->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($story->image_path, '/')) : asset('images/homepage-hero-food-distribution.jpg') }}" alt="{{ $story->title }}">
+                            @php
+                                $storyImage = \App\Models\SuccessStory::resolveMediaUrl($story->image_path) ?? asset('images/homepage-hero-food-distribution.jpg');
+                            @endphp
+                            <img class="media-thumb w-100" src="{{ $storyImage }}" alt="{{ $story->title }}">
                             <div class="p-4">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <span class="category-badge">Story</span>
@@ -161,24 +207,46 @@
         </div>
     </section>
 
-    <section class="py-4 bg-cream">
-        <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $gallerySection['title'] ?? '', 'subtitle' => $gallerySection['subtitle'] ?? ''])
-            <div class="row g-4">
-                @foreach ($galleryItems as $item)
-                    <div class="col-6 col-lg-4">
-                        <div class="gallery-card overflow-hidden h-100">
-                            <img
-                                class="media-thumb w-100"
-                                src="{{ \App\Models\Gallery::resolveMediaUrl($item->file_path) ?? asset('images/homepage-hero-food-distribution.jpg') }}"
-                                alt="Gallery image"
-                            >
-                        </div>
+    @if ($galleryPreviewItems->isNotEmpty())
+        <section class="py-4 bg-cream">
+            <div class="container py-4">
+                <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+                    <div class="flex-grow-1">
+                        @include('site.partials.section-heading', ['title' => $gallerySection['title'] ?? '', 'subtitle' => $gallerySection['subtitle'] ?? ''])
                     </div>
-                @endforeach
+                    <a href="{{ route('gallery') }}" class="gallery-preview-arrow" aria-label="Open gallery">
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+
+                <div
+                    class="gallery-preview-slider"
+                    data-gallery-preview-slider
+                    data-autoplay="{{ $galleryPreviewItems->count() > 1 ? 'true' : 'false' }}"
+                >
+                    <div class="gallery-preview-track" data-gallery-preview-track>
+                        @foreach ($galleryPreviewItems as $item)
+                            @php
+                                $galleryImage = \App\Models\Gallery::resolveMediaUrl($item->file_path);
+                            @endphp
+                            @if ($galleryImage)
+                                <div class="gallery-preview-slide">
+                                    <div class="gallery-preview-card">
+                                        <img
+                                            class="gallery-preview-image"
+                                            src="{{ $galleryImage }}"
+                                            alt="Gallery image"
+                                            loading="lazy"
+                                        >
+                                    </div>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     <section class="py-4">
         <div class="container py-4">
@@ -268,3 +336,152 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            const sliderSelector = '[data-gallery-preview-slider]';
+            const sliderInstances = [];
+
+            const initSlider = (slider) => {
+                if (slider.dataset.galleryPreviewInitialized === 'true') {
+                    return;
+                }
+
+                slider.dataset.galleryPreviewInitialized = 'true';
+
+                const track = slider.querySelector('[data-gallery-preview-track]');
+
+                if (!track) {
+                    return;
+                }
+
+                const slides = Array.from(track.querySelectorAll('.gallery-preview-slide'));
+
+                if (!slides.length) {
+                    return;
+                }
+
+                const slideCount = slides.length;
+                let timer = null;
+                let activeIndex = 0;
+                let isHovered = false;
+
+                const getVisibleCount = () => {
+                    const visibleCount = Number.parseInt(
+                        window.getComputedStyle(slider).getPropertyValue('--gallery-preview-visible').trim() || '1',
+                        10
+                    );
+
+                    return Number.isFinite(visibleCount) && visibleCount > 0 ? visibleCount : 1;
+                };
+
+                const canAutoplay = () => slider.dataset.autoplay === 'true' && slideCount > getVisibleCount();
+                const getMaxIndex = () => Math.max(slideCount - getVisibleCount(), 0);
+
+                const scrollToIndex = (index, behavior = 'smooth') => {
+                    const targetSlide = slides[index];
+
+                    if (!targetSlide) {
+                        return;
+                    }
+
+                    if (typeof track.scrollTo === 'function') {
+                        track.scrollTo({ left: targetSlide.offsetLeft, behavior });
+                        return;
+                    }
+
+                    track.scrollLeft = targetSlide.offsetLeft;
+                };
+
+                const stop = () => {
+                    if (!timer) {
+                        return;
+                    }
+
+                    window.clearInterval(timer);
+                    timer = null;
+                };
+
+                const start = () => {
+                    stop();
+
+                    if (isHovered || !canAutoplay()) {
+                        return;
+                    }
+
+                    timer = window.setInterval(advance, 2500);
+                };
+
+                const advance = () => {
+                    const visibleCount = getVisibleCount();
+
+                    if (slideCount <= visibleCount) {
+                        stop();
+                        return;
+                    }
+
+                    const maxIndex = getMaxIndex();
+
+                    activeIndex = activeIndex >= maxIndex ? 0 : activeIndex + 1;
+                    scrollToIndex(activeIndex);
+                };
+
+                const refresh = () => {
+                    const wasRunning = Boolean(timer);
+
+                    stop();
+                    activeIndex = Math.min(activeIndex, getMaxIndex());
+                    scrollToIndex(activeIndex, 'auto');
+
+                    if (wasRunning || (!isHovered && canAutoplay())) {
+                        start();
+                    }
+                };
+
+                slider.addEventListener('mouseenter', () => {
+                    isHovered = true;
+                    stop();
+                });
+                slider.addEventListener('mouseleave', () => {
+                    isHovered = false;
+                    start();
+                });
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        stop();
+                        return;
+                    }
+
+                    if (!isHovered) {
+                        start();
+                    }
+                });
+
+                sliderInstances.push({ refresh, start, stop });
+                window.requestAnimationFrame(start);
+            };
+
+            const initAll = () => {
+                Array.from(document.querySelectorAll(sliderSelector)).forEach(initSlider);
+            };
+
+            let resizeTimer = null;
+
+            const refreshAll = () => {
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(() => {
+                    sliderInstances.forEach((instance) => instance.refresh());
+                }, 150);
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAll, { once: true });
+            } else {
+                initAll();
+            }
+
+            window.addEventListener('resize', refreshAll, { passive: true });
+        })();
+    </script>
+@endpush

@@ -37,6 +37,10 @@
 
                                 $storedPath = ltrim($path, '/');
 
+                                if ($record && is_callable([$record::class, 'resolveMediaUrl'])) {
+                                    return $record::resolveMediaUrl($storedPath);
+                                }
+
                                 if ($record instanceof \App\Models\Gallery) {
                                     return \App\Models\Gallery::resolveMediaUrl($storedPath);
                                 }
@@ -67,7 +71,7 @@
                                         class="rounded-3 border"
                                         style="width: 44px; height: 44px; object-fit: cover;"
                                     >
-                                @elseif (filled($value) && $record instanceof \App\Models\Gallery)
+                                @elseif (filled($value))
                                     <div class="d-inline-flex flex-column align-items-start gap-1">
                                         <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center text-muted" style="width: 44px; height: 44px;">
                                             <span style="font-size: 0.6rem; line-height: 1;">No image</span>
