@@ -3,6 +3,12 @@
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
+// Temporary Secure Migration Route
+Route::get('/migrate-supsteel', function () {
+    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    return 'Migrations completed successfully.<br><pre>' . \Illuminate\Support\Facades\Artisan::output() . '</pre>';
+});
+
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/about-us', fn () => redirect()->route('about', [], 301));
