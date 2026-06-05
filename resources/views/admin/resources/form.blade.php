@@ -1,5 +1,28 @@
 @extends('layouts.admin')
 
+@push('styles')
+    <style>
+        .admin-file-preview {
+            min-height: 180px;
+        }
+
+        .admin-file-preview__image {
+            width: 100%;
+            max-width: 320px;
+            max-height: 180px;
+            object-fit: cover;
+        }
+
+        .admin-file-preview__placeholder {
+            min-height: 180px;
+            border: 1px dashed #d1d5db;
+            border-radius: 0.75rem;
+            background: #f8fafc;
+            color: #6b7280;
+        }
+    </style>
+@endpush
+
 @section('content')
     <h1 class="h3 mb-3">{{ $title }}</h1>
 
@@ -42,6 +65,13 @@
                         };
 
                         $accept = $field['accept'] ?? null;
+                        $fieldId = 'field-'.$field['name'];
+                        $previewId = 'preview-'.$field['name'];
+                        $currentFileUrl = null;
+
+                        if ($field['type'] === 'file' && ! empty($field['value'])) {
+                            $currentFileUrl = $resolveMediaUrl($field['value']);
+                        }
                     @endphp
 
                     <div class="{{ $field['type'] === 'textarea' || $field['type'] === 'array' ? 'col-12' : 'col-md-6' }}">
@@ -59,15 +89,41 @@
                                 <label class="form-check-label">Enabled</label>
                             </div>
                         @elseif ($field['type'] === 'file')
-                            <input type="file" name="{{ $field['name'] }}" @if($accept) accept="{{ $accept }}" @endif class="form-control @error($field['name']) is-invalid @enderror">
-                            @if (! empty($field['value']) && ($currentFileUrl = $resolveMediaUrl($field['value'])))
-                                <div class="form-text">Current file: {{ $field['value'] }}</div>
-                                <div class="mt-2">
-                                    <img src="{{ $currentFileUrl }}" alt="{{ $field['label'] }}" class="img-fluid rounded border" style="max-height: 180px; object-fit: cover;">
-                                </div>
-                            @elseif (! empty($field['value']))
+                            <input
+                                type="file"
+                                id="{{ $fieldId }}"
+                                name="{{ $field['name'] }}"
+                                @if($accept) accept="{{ $accept }}" @endif
+                                class="form-control @error($field['name']) is-invalid @enderror"
+                                data-file-preview-input
+                                data-preview-target="{{ $previewId }}"
+                                data-current-file-url="{{ $currentFileUrl ?? '' }}"
+                            >
+                            @if (! empty($field['value']))
                                 <div class="form-text">Current file: {{ $field['value'] }}</div>
                             @endif
+                            <div id="{{ $previewId }}" class="admin-file-preview mt-2" data-file-preview-root>
+                                @if ($currentFileUrl)
+                                    <img
+                                        src="{{ $currentFileUrl }}"
+                                        alt="{{ $field['label'] }}"
+                                        class="admin-file-preview__image rounded border"
+                                        data-preview-image
+                                    >
+                                    <div class="admin-file-preview__placeholder d-none d-flex align-items-center justify-content-center text-center p-3" data-preview-placeholder>
+                                        <span>No image preview available</span>
+                                    </div>
+                                @else
+                                    <div class="admin-file-preview__placeholder d-flex align-items-center justify-content-center text-center p-3" data-preview-placeholder>
+                                        <span>No image preview available</span>
+                                    </div>
+                                    <img
+                                        alt="{{ $field['label'] }}"
+                                        class="admin-file-preview__image rounded border d-none"
+                                        data-preview-image
+                                    >
+                                @endif
+                            </div>
                         @elseif ($field['type'] === 'files')
                             <input type="file" name="{{ $field['name'] }}[]" @if($accept) accept="{{ $accept }}" @endif class="form-control @error($field['name']) is-invalid @enderror" multiple>
                             @if (! empty($field['value']))
@@ -107,3 +163,89 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            const previewInputs = Array.from(document.querySelectorAll('[data-file-preview-input]'));
+
+            if (!previewInputs.length) {
+                return;
+            }
+
+            const showPlaceholder = (root) => {
+                const image = root.querySelector('[data-preview-image]');
+                const placeholder = root.querySelector('[data-preview-placeholder]');
+
+                if (image) {
+                    image.removeAttribute('src');
+                    image.classList.add('d-none');
+                }
+
+                if (placeholder) {
+                    placeholder.classList.remove('d-none');
+                }
+            };
+
+            const showImage = (root, src) => {
+                const image = root.querySelector('[data-preview-image]');
+                const placeholder = root.querySelector('[data-preview-placeholder]');
+
+                if (!image) {
+                    return;
+                }
+
+                image.src = src;
+                image.classList.remove('d-none');
+
+                if (placeholder) {
+                    placeholder.classList.add('d-none');
+                }
+            };
+
+            previewInputs.forEach((input) => {
+                const root = document.getElementById(input.dataset.previewTarget);
+
+                if (!root) {
+                    return;
+                }
+
+                const existingSrc = input.dataset.currentFileUrl || '';
+                const image = root.querySelector('[data-preview-image]');
+
+                if (image) {
+                    image.addEventListener('error', () => showPlaceholder(root));
+                }
+
+                input.addEventListener('change', () => {
+                    const file = input.files && input.files[0];
+
+                    if (!file) {
+                        if (existingSrc) {
+                            showImage(root, existingSrc);
+                        } else {
+                            showPlaceholder(root);
+                        }
+
+                        return;
+                    }
+
+                    const reader = new FileReader();
+
+                    reader.onload = (event) => {
+                        const result = event.target && typeof event.target.result === 'string' ? event.target.result : '';
+
+                        if (result) {
+                            showImage(root, result);
+                        } else {
+                            showPlaceholder(root);
+                        }
+                    };
+
+                    reader.onerror = () => showPlaceholder(root);
+                    reader.readAsDataURL(file);
+                });
+            });
+        })();
+    </script>
+@endpush

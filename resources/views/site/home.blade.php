@@ -2,34 +2,9 @@
 
 @section('content')
     @php
-        $contactEmail = $contact['email'] ?? 'info@indiaagainsthunger.org';
-        $contactPhone = $contact['phone'] ?? '+91 00000 00000';
-        $contactAddress = $contact['address'] ?? 'Pan-India community outreach network';
-        $resolveMediaUrl = function (?string $path): string {
-            if (! $path) {
-                return asset('images/homepage-hero-food-distribution.jpg');
-            }
-
-            $storedPath = ltrim($path, '/');
-
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($storedPath)) {
-                return \Illuminate\Support\Facades\Storage::disk('public')->url($storedPath);
-            }
-
-            if (\Illuminate\Support\Str::startsWith($storedPath, 'images/')) {
-                return asset($storedPath);
-            }
-
-            return asset('images/homepage-hero-food-distribution.jpg');
-        };
-
-        $aboutHighlights = [
-            ['title' => $aboutPreview['highlight_1_title'] ?? 'Food first', 'text' => $aboutPreview['highlight_1_text'] ?? 'Collecting and redirecting surplus food to communities that need it most.', 'icon' => '+', 'tone' => 'orange'],
-            ['title' => $aboutPreview['highlight_2_title'] ?? 'Community led', 'text' => $aboutPreview['highlight_2_text'] ?? 'Volunteer-powered outreach that keeps local response human and responsive.', 'icon' => '↗', 'tone' => 'green'],
-            ['title' => $aboutPreview['highlight_3_title'] ?? 'Transparent CMS', 'text' => $aboutPreview['highlight_3_text'] ?? 'Editable public content that keeps the story current without changing the site structure.', 'icon' => '✓', 'tone' => 'orange'],
-        ];
-
-        $impactIcons = ['🍲', '🌱', '🤝', '📍'];
+        $contactEmail = $contactSection['email'] ?? $contact['email'] ?? '';
+        $contactPhone = $contactSection['phone'] ?? $contact['phone'] ?? '';
+        $contactAddress = $contactSection['coverage'] ?? $contact['address'] ?? '';
     @endphp
 
     <section class="hero-landing pt-0 pb-4 pb-lg-5">
@@ -67,15 +42,15 @@
 
     <section class="py-4">
         <div class="container">
-            @include('site.partials.section-heading', ['title' => $aboutPreview['title'] ?? 'About Preview', 'subtitle' => $aboutPreview['subtitle'] ?? 'Who We Are'])
+            @include('site.partials.section-heading', ['title' => $aboutPreview['title'] ?? '', 'subtitle' => $aboutPreview['subtitle'] ?? ''])
             <div class="row g-4 align-items-stretch">
                         <div class="col-lg-7">
                             <div class="content-card p-4 p-lg-5 h-100">
                         <p class="mb-3">
-                            {{ $aboutPreview['intro'] ?? 'India Against Hunger is a non-profit organization dedicated to reducing hunger by collecting food donations and distributing food to needy people living on streets, in slums, shelters, orphanages, old-age homes, and underserved communities across India.' }}
+                            {{ $aboutPreview['intro'] ?? '' }}
                         </p>
                         <p class="section-muted mb-0">
-                            {{ $aboutPreview['summary'] ?? 'The public website is designed to reflect CMS-managed content, giving administrators a simple way to update the organization’s story, mission, and impact.' }}
+                            {{ $aboutPreview['summary'] ?? '' }}
                         </p>
                             </div>
                         </div>
@@ -87,7 +62,7 @@
                                     <span class="feature-badge feature-badge--{{ $highlight['tone'] }}">{{ $highlight['icon'] }}</span>
                                     <div>
                                         <div class="fw-bold mb-1">{{ $highlight['title'] }}</div>
-                                        <div class="section-muted small mb-0">{{ $highlight['text'] }}</div>
+                            <div class="section-muted small mb-0">{{ $highlight['text'] }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -100,7 +75,7 @@
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => 'Mission & Vision', 'subtitle' => 'Our Purpose'])
+            @include('site.partials.section-heading', ['title' => 'Mission & Vision', 'subtitle' => ''])
             <div class="row g-4">
                 @foreach ($missionItems as $item)
                     <div class="col-md-6 col-xl-4">
@@ -117,7 +92,7 @@
 
     <section class="py-4">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => 'Impact Statistics', 'subtitle' => 'Measuring Change'])
+            @include('site.partials.section-heading', ['title' => 'Impact Statistics', 'subtitle' => ''])
             <div class="row g-3">
                 @foreach ($statistics as $stat)
                     <div class="col-6 col-lg-3">
@@ -137,7 +112,7 @@
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $programsPreview['title'] ?? 'Food Distribution Programs', 'subtitle' => $programsPreview['subtitle'] ?? 'Current Outreach'])
+            @include('site.partials.section-heading', ['title' => $programsPreview['title'] ?? '', 'subtitle' => $programsPreview['subtitle'] ?? ''])
             @if (! empty($programsPreview['intro'] ?? null))
                 <p class="section-muted mb-4">{{ $programsPreview['intro'] }}</p>
             @endif
@@ -162,7 +137,7 @@
 
     <section class="py-4">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $storiesPreview['title'] ?? 'Success Stories', 'subtitle' => $storiesPreview['subtitle'] ?? 'Community Impact'])
+            @include('site.partials.section-heading', ['title' => $storiesPreview['title'] ?? '', 'subtitle' => $storiesPreview['subtitle'] ?? ''])
             @if (! empty($storiesPreview['intro'] ?? null))
                 <p class="section-muted mb-4">{{ $storiesPreview['intro'] }}</p>
             @endif
@@ -188,12 +163,16 @@
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $gallerySection['title'] ?? 'Gallery Preview', 'subtitle' => $gallerySection['subtitle'] ?? 'Moments on the Ground'])
+            @include('site.partials.section-heading', ['title' => $gallerySection['title'] ?? '', 'subtitle' => $gallerySection['subtitle'] ?? ''])
             <div class="row g-4">
                 @foreach ($galleryItems as $item)
                     <div class="col-6 col-lg-4">
                         <div class="gallery-card overflow-hidden h-100">
-                            <img class="media-thumb w-100" src="{{ $resolveMediaUrl($item->file_path) }}" alt="{{ $item->title ?? 'Gallery image' }}">
+                            <img
+                                class="media-thumb w-100"
+                                src="{{ \App\Models\Gallery::resolveMediaUrl($item->file_path) ?? asset('images/homepage-hero-food-distribution.jpg') }}"
+                                alt="Gallery image"
+                            >
                         </div>
                     </div>
                 @endforeach
@@ -206,18 +185,18 @@
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="cta-card p-4 p-lg-5 h-100" style="background: linear-gradient(135deg, rgba(76, 175, 80, 0.11), rgba(245, 250, 245, 0.96));">
-                        <span class="section-chip mb-3">Volunteer With Us</span>
-                        <h2 class="section-title h1 mb-3">Help us serve more meals and reach more communities.</h2>
-                        <p class="section-muted mb-4">Join our volunteer network and support food drives, collection events, and community outreach efforts.</p>
-                        <a href="{{ route('volunteer') }}" class="btn btn-iaih-outline">Become a Volunteer</a>
+                        <span class="section-chip mb-3">{{ $volunteerCta['badge'] ?? '' }}</span>
+                        <h2 class="section-title h1 mb-3">{{ $volunteerCta['heading'] ?? '' }}</h2>
+                        <p class="section-muted mb-4">{{ $volunteerCta['description'] ?? '' }}</p>
+                        <a href="{{ $volunteerCta['button_url'] ?? route('volunteer') }}" class="btn btn-iaih-outline">{{ $volunteerCta['button_text'] ?? '' }}</a>
                     </div>
                 </div>
                 <div class="col-lg-6">
                     <div class="cta-card p-4 p-lg-5 h-100" style="background: linear-gradient(135deg, rgba(243, 156, 18, 0.1), rgba(255, 253, 248, 0.98));">
-                        <span class="section-chip mb-3">Donate With Purpose</span>
-                        <h2 class="section-title h1 mb-3">Support food collection and distribution activities across India.</h2>
-                        <p class="section-muted mb-4">This interface is ready for future donation workflows, but for now it keeps the public experience clear and informational.</p>
-                        <a href="{{ route('donate') }}" class="btn btn-iaih-primary">Donate</a>
+                        <span class="section-chip mb-3">{{ $donationCta['badge'] ?? '' }}</span>
+                        <h2 class="section-title h1 mb-3">{{ $donationCta['heading'] ?? '' }}</h2>
+                        <p class="section-muted mb-4">{{ $donationCta['description'] ?? '' }}</p>
+                        <a href="{{ $donationCta['button_url'] ?? route('donate') }}" class="btn btn-iaih-primary">{{ $donationCta['button_text'] ?? '' }}</a>
                     </div>
                 </div>
             </div>
@@ -226,7 +205,7 @@
 
     <section class="py-4 bg-cream">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $testimonialsPreview['title'] ?? 'Testimonials', 'subtitle' => $testimonialsPreview['subtitle'] ?? 'Voices From the Community'])
+            @include('site.partials.section-heading', ['title' => $testimonialsPreview['title'] ?? '', 'subtitle' => $testimonialsPreview['subtitle'] ?? ''])
             @if (! empty($testimonialsPreview['intro'] ?? null))
                 <p class="section-muted mb-4">{{ $testimonialsPreview['intro'] }}</p>
             @endif
@@ -251,11 +230,11 @@
 
     <section class="py-4">
         <div class="container py-4">
-            @include('site.partials.section-heading', ['title' => $contactSection['title'] ?? 'Contact Section', 'subtitle' => $contactSection['subtitle'] ?? 'Stay Connected'])
+            @include('site.partials.section-heading', ['title' => $contactSection['title'] ?? '', 'subtitle' => $contactSection['subtitle'] ?? ''])
             <div class="row g-4 align-items-stretch">
                 <div class="col-lg-5">
                     <div class="content-card p-4 h-100">
-                        <h3 class="h5 fw-bold mb-3">Contact Information</h3>
+                        <h3 class="h5 fw-bold mb-3">{{ $contactSection['title'] ?? 'Contact Information' }}</h3>
                         <div class="d-grid gap-3">
                             <div><strong>Email:</strong> {{ $contactEmail }}</div>
                             <div><strong>Phone:</strong> {{ $contactPhone }}</div>
@@ -279,7 +258,7 @@
                                 <div class="col-12"><input name="subject" value="{{ old('subject') }}" class="form-control form-control-lg @error('subject') is-invalid @enderror" placeholder="Subject"></div>
                                 <div class="col-12"><textarea name="message" class="form-control @error('message') is-invalid @enderror" rows="4" placeholder="Message">{{ old('message') }}</textarea></div>
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-iaih-primary">Send Message</button>
+                                    <button type="submit" class="btn btn-iaih-primary">{{ $contactSection['button_text'] ?? 'Send Message' }}</button>
                                 </div>
                             </div>
                         </form>

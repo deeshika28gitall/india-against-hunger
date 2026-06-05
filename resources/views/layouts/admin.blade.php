@@ -39,6 +39,10 @@
             color: var(--admin-text);
         }
 
+        body.admin-delete-modal-open {
+            overflow: hidden;
+        }
+
         .admin-layout {
             display: flex;
             min-height: 100vh;
@@ -654,6 +658,7 @@
             @yield('content')
         </main>
     </div>
+@include('admin.partials.delete-confirmation-modal')
 <script>
     (function () {
         const storageKey = 'iaih_admin_sidebar_state';
@@ -739,5 +744,6 @@
         });
     })();
 </script>
+@stack('scripts')
 </body>
 </html>

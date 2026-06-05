@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DonorController;
 use App\Http\Controllers\Admin\FoodDonationController;
 use App\Http\Controllers\Admin\FoodDistributionController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\HomepageCmsController;
 use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\HeroStatisticController;
 use App\Http\Controllers\Admin\MissionVisionController;
@@ -43,6 +44,25 @@ Route::middleware(['web', 'auth', 'admin'])
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
         Route::resource('contact-enquiries', ContactEnquiryController::class)->except(['show']);
         Route::resource('settings', SettingsController::class)->except(['show']);
+
+        Route::prefix('homepage')->as('homepage.')->group(function (): void {
+            Route::get('hero', [HomepageCmsController::class, 'show'])->defaults('page', 'hero')->name('hero');
+            Route::get('hero-statistics', [HomepageCmsController::class, 'show'])->defaults('page', 'hero-statistics')->name('hero-statistics');
+            Route::get('about-preview', [HomepageCmsController::class, 'show'])->defaults('page', 'about-preview')->name('about-preview');
+            Route::put('about-preview', [HomepageCmsController::class, 'update'])->defaults('page', 'about-preview')->name('about-preview.update');
+            Route::get('mission-vision', [HomepageCmsController::class, 'show'])->defaults('page', 'mission-vision')->name('mission-vision');
+            Route::get('impact-statistics', [HomepageCmsController::class, 'show'])->defaults('page', 'impact-statistics')->name('impact-statistics');
+            Route::get('programs', [HomepageCmsController::class, 'show'])->defaults('page', 'programs')->name('programs');
+            Route::get('success-stories', [HomepageCmsController::class, 'show'])->defaults('page', 'success-stories')->name('success-stories');
+            Route::get('gallery-preview', [HomepageCmsController::class, 'show'])->defaults('page', 'gallery-preview')->name('gallery-preview');
+            Route::get('volunteer-cta', [HomepageCmsController::class, 'show'])->defaults('page', 'volunteer-cta')->name('volunteer-cta');
+            Route::put('volunteer-cta', [HomepageCmsController::class, 'update'])->defaults('page', 'volunteer-cta')->name('volunteer-cta.update');
+            Route::get('donation-cta', [HomepageCmsController::class, 'show'])->defaults('page', 'donation-cta')->name('donation-cta');
+            Route::put('donation-cta', [HomepageCmsController::class, 'update'])->defaults('page', 'donation-cta')->name('donation-cta.update');
+            Route::get('testimonials', [HomepageCmsController::class, 'show'])->defaults('page', 'testimonials')->name('testimonials');
+            Route::get('contact-section', [HomepageCmsController::class, 'show'])->defaults('page', 'contact-section')->name('contact-section');
+            Route::put('contact-section', [HomepageCmsController::class, 'update'])->defaults('page', 'contact-section')->name('contact-section.update');
+        });
 
         Route::get('cms', [CmsController::class, 'index'])->name('cms.index');
         Route::redirect('homepage-cms', 'hero-sections')->name('cms.homepage');

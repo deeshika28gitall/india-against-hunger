@@ -15,6 +15,7 @@ use App\Models\Testimonial;
 use App\Models\Volunteer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class SiteController extends Controller
@@ -57,10 +58,13 @@ class SiteController extends Controller
             'title' => 'India Against Hunger',
             'hero' => $hero,
             'aboutPreview' => $this->settings('about_preview'),
+            'aboutHighlights' => $this->aboutHighlights($this->settings('about_preview')),
             'programsPreview' => $this->settings('programs_preview'),
             'storiesPreview' => $this->settings('success_stories_preview'),
             'testimonialsPreview' => $this->settings('testimonials_preview'),
             'gallerySection' => $this->settings('gallery_section'),
+            'volunteerCta' => $this->settings('volunteer_cta'),
+            'donationCta' => $this->settings('donation_cta'),
             'contactSection' => $this->settings('contact_section'),
             'contact' => $this->settings('contact_information'),
             'footer' => $this->settings('footer_settings'),
@@ -208,6 +212,10 @@ class SiteController extends Controller
 
     private function settings(string $group): array
     {
+        if (! Schema::hasTable((new SiteSetting())->getTable())) {
+            return [];
+        }
+
         return SiteSetting::query()
             ->where('group', $group)
             ->orderBy('sort_order')
@@ -242,8 +250,39 @@ class SiteController extends Controller
             ->all();
     }
 
+    private function aboutHighlights(array $aboutPreview): array
+    {
+        return [
+            [
+                'title' => $aboutPreview['highlight_1_title'] ?? '',
+                'text' => $aboutPreview['highlight_1_text'] ?? '',
+                'icon' => '+',
+                'tone' => 'orange',
+            ],
+            [
+                'title' => $aboutPreview['highlight_2_title'] ?? '',
+                'text' => $aboutPreview['highlight_2_text'] ?? '',
+                'icon' => '↗',
+                'tone' => 'green',
+            ],
+            [
+                'title' => $aboutPreview['highlight_3_title'] ?? '',
+                'text' => $aboutPreview['highlight_3_text'] ?? '',
+                'icon' => '✓',
+                'tone' => 'orange',
+            ],
+        ];
+    }
+
     private function heroData(): array
     {
+        $heroSectionsTable = (new HeroSection())->getTable();
+        $heroStatisticsTable = (new HeroStatistic())->getTable();
+
+        if (! Schema::hasTable($heroSectionsTable) || ! Schema::hasTable($heroStatisticsTable)) {
+            return $this->fallbackHeroData();
+        }
+
         $heroSection = HeroSection::query()
             ->with([
                 'statistics' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('id'),

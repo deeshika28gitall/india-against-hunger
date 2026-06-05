@@ -30,12 +30,16 @@
                             $path = $column['path'] ?? null;
                             $value = $path ? data_get($record, $path) : null;
                             $limit = $column['limit'] ?? 64;
-                            $resolveMediaUrl = function (?string $path): ?string {
+                            $resolveMediaUrl = function (?string $path) use ($record): ?string {
                                 if (! $path) {
                                     return null;
                                 }
 
                                 $storedPath = ltrim($path, '/');
+
+                                if ($record instanceof \App\Models\Gallery) {
+                                    return \App\Models\Gallery::resolveMediaUrl($storedPath);
+                                }
 
                                 if (Storage::disk('public')->exists($storedPath)) {
                                     return Storage::disk('public')->url($storedPath);
@@ -63,6 +67,13 @@
                                         class="rounded-3 border"
                                         style="width: 44px; height: 44px; object-fit: cover;"
                                     >
+                                @elseif (filled($value) && $record instanceof \App\Models\Gallery)
+                                    <div class="d-inline-flex flex-column align-items-start gap-1">
+                                        <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center text-muted" style="width: 44px; height: 44px;">
+                                            <span style="font-size: 0.6rem; line-height: 1;">No image</span>
+                                        </div>
+                                        <span class="badge bg-warning text-dark">File missing</span>
+                                    </div>
                                 @else
                                     <span class="text-muted">-</span>
                                 @endif
@@ -104,10 +115,18 @@
                                     <a href="{{ route($routePrefix.'.edit', $record) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                                 @endif
                                 @if (\Illuminate\Support\Facades\Route::has($routePrefix.'.destroy'))
-                                    <form action="{{ route($routePrefix.'.destroy', $record) }}" method="post" class="d-inline">
+                                    @php
+                                        $deleteFormId = 'delete-form-'.\Illuminate\Support\Str::slug($routePrefix.'-'.$record->getKey());
+                                    @endphp
+                                    <form id="{{ $deleteFormId }}" action="{{ route($routePrefix.'.destroy', $record) }}" method="post" class="d-inline">
                                         @csrf
                                         @method('delete')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this record?')">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-delete-trigger
+                                            data-delete-form-id="{{ $deleteFormId }}"
+                                        >
                                             Delete
                                         </button>
                                     </form>

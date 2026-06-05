@@ -24,6 +24,25 @@
 
     $navGroups = [
         [
+            'key' => 'homepage',
+            'label' => 'Homepage CMS',
+            'icon' => 'cms',
+            'children' => [
+                ['label' => 'Hero Section', 'route' => 'admin.homepage.hero', 'pattern' => 'admin.homepage.hero', 'icon' => 'cms'],
+                ['label' => 'Hero Statistics', 'route' => 'admin.homepage.hero-statistics', 'pattern' => 'admin.homepage.hero-statistics', 'icon' => 'reports'],
+                ['label' => 'About Preview', 'route' => 'admin.homepage.about-preview', 'pattern' => 'admin.homepage.about-preview', 'icon' => 'dashboard'],
+                ['label' => 'Mission & Vision', 'route' => 'admin.homepage.mission-vision', 'pattern' => 'admin.homepage.mission-vision', 'icon' => 'campaigns'],
+                ['label' => 'Impact Statistics', 'route' => 'admin.homepage.impact-statistics', 'pattern' => 'admin.homepage.impact-statistics', 'icon' => 'reports'],
+                ['label' => 'Programs', 'route' => 'admin.homepage.programs', 'pattern' => 'admin.homepage.programs', 'icon' => 'campaigns'],
+                ['label' => 'Success Stories', 'route' => 'admin.homepage.success-stories', 'pattern' => 'admin.homepage.success-stories', 'icon' => 'testimonials'],
+                ['label' => 'Gallery Preview', 'route' => 'admin.homepage.gallery-preview', 'pattern' => 'admin.homepage.gallery-preview', 'icon' => 'gallery'],
+                ['label' => 'Volunteer CTA', 'route' => 'admin.homepage.volunteer-cta', 'pattern' => 'admin.homepage.volunteer-cta', 'icon' => 'volunteers'],
+                ['label' => 'Donation CTA', 'route' => 'admin.homepage.donation-cta', 'pattern' => 'admin.homepage.donation-cta', 'icon' => 'donors'],
+                ['label' => 'Testimonials', 'route' => 'admin.homepage.testimonials', 'pattern' => 'admin.homepage.testimonials', 'icon' => 'testimonials'],
+                ['label' => 'Contact Section', 'route' => 'admin.homepage.contact-section', 'pattern' => 'admin.homepage.contact-section', 'icon' => 'contact-enquiries'],
+            ],
+        ],
+        [
             'key' => 'people',
             'label' => 'People',
             'icon' => 'users',
@@ -51,22 +70,6 @@
             'children' => [
                 ['label' => 'Gallery', 'route' => 'admin.gallery.index', 'pattern' => 'admin.gallery.*', 'icon' => 'gallery'],
                 ['label' => 'Testimonials', 'route' => 'admin.testimonials.index', 'pattern' => 'admin.testimonials.*', 'icon' => 'testimonials'],
-            ],
-        ],
-        [
-            'key' => 'website-cms',
-            'label' => 'Website CMS',
-            'icon' => 'cms',
-            'children' => [
-                ['label' => 'Homepage CMS', 'route' => 'admin.hero-sections.index', 'pattern' => 'admin.hero-sections.*', 'icon' => 'cms'],
-                ['label' => 'Hero Stats', 'route' => 'admin.hero-statistics.index', 'pattern' => 'admin.hero-statistics.*', 'icon' => 'reports'],
-                ['label' => 'About CMS', 'route' => 'admin.cms.about', 'pattern' => 'admin.cms.about', 'icon' => 'dashboard'],
-                ['label' => 'Programs CMS', 'route' => 'admin.cms.programs', 'pattern' => 'admin.cms.programs', 'icon' => 'campaigns'],
-                ['label' => 'Gallery CMS', 'route' => 'admin.cms.gallery', 'pattern' => 'admin.cms.gallery', 'icon' => 'gallery'],
-                ['label' => 'Volunteer CMS', 'route' => 'admin.cms.volunteer', 'pattern' => 'admin.cms.volunteer', 'icon' => 'volunteers'],
-                ['label' => 'Donate CMS', 'route' => 'admin.cms.donate', 'pattern' => 'admin.cms.donate', 'icon' => 'donors'],
-                ['label' => 'Contact CMS', 'route' => 'admin.cms.contact', 'pattern' => 'admin.cms.contact', 'icon' => 'contact-enquiries'],
-                ['label' => 'Footer CMS', 'route' => 'admin.cms.footer', 'pattern' => 'admin.cms.footer', 'icon' => 'cms'],
             ],
         ],
         [

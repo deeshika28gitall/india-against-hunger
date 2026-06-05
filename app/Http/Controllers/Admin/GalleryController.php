@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Gallery;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Model;
 
 class GalleryController extends AdminResourceController
 {
@@ -53,60 +54,54 @@ class GalleryController extends AdminResourceController
         ];
     }
 
-    protected function formFields(?Model $record = null): array
+    public function create()
     {
-        return [
-            [
-                'name' => 'file_path',
-                'label' => $record ? 'Replace Image' : 'Gallery Images',
-                'type' => $record ? 'file' : 'files',
-                'value' => $record?->getAttribute('file_path'),
-                'required' => ! (bool) $record,
-                'rules' => $record
-                    ? ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240']
-                    : ['required', 'array', 'min:1'],
-                'accept' => 'image/*',
-            ],
-            [
-                'name' => 'is_featured',
-                'label' => 'Is Featured',
-                'type' => 'boolean',
-                'value' => (bool) $record?->getAttribute('is_featured'),
-                'required' => false,
-                'rules' => ['nullable', 'boolean'],
-            ],
-            [
-                'name' => 'sort_order',
-                'label' => 'Sort Order',
-                'type' => 'number',
-                'value' => $record?->getAttribute('sort_order') ?? ((Gallery::query()->max('sort_order') ?? 0) + 1),
-                'required' => false,
-                'rules' => ['nullable', 'integer', 'min:0'],
-            ],
-        ];
+        return view('admin.gallery.form', [
+            'title' => $this->moduleTitle(),
+            'routePrefix' => $this->routePrefix(),
+            'record' => null,
+            'currentFileUrl' => null,
+            'currentFilePath' => null,
+            'nextSortOrder' => (Gallery::query()->max('sort_order') ?? 0) + 1,
+        ]);
+    }
+
+    public function edit(int $id)
+    {
+        $record = $this->findRecord($id);
+
+        return view('admin.gallery.form', [
+            'title' => $this->moduleTitle(),
+            'routePrefix' => $this->routePrefix(),
+            'record' => $record,
+            'currentFileUrl' => Gallery::resolveMediaUrl($record->file_path),
+            'currentFilePath' => $record->file_path,
+            'nextSortOrder' => $record->sort_order ?? ((Gallery::query()->max('sort_order') ?? 0) + 1),
+        ]);
     }
 
     protected function rules(?Model $record = null): array
     {
-        $rules = [
-            'file_path' => $record
-                ? ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240']
-                : ['required', 'array', 'min:1'],
+        if ($record) {
+            return [
+                'file_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+                'sort_order' => ['nullable', 'integer', 'min:0'],
+                'is_featured' => ['nullable', 'boolean'],
+            ];
+        }
+
+        return [
+            'images' => ['required', 'array', 'min:1'],
+            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_featured' => ['nullable', 'boolean'],
         ];
-
-        if (! $record) {
-            $rules['file_path.*'] = ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'];
-        }
-
-        return $rules;
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules(null));
-        $files = Arr::wrap($request->file('file_path'));
+        $files = Arr::wrap($request->file('images'));
         $baseSortOrder = (int) ($validated['sort_order'] ?? ((Gallery::query()->max('sort_order') ?? 0) + 1));
         $isFeatured = (bool) ($validated['is_featured'] ?? false);
         $records = [];
@@ -117,7 +112,7 @@ class GalleryController extends AdminResourceController
                     continue;
                 }
 
-                $path = $this->storeFile($file, 'gallery');
+                $path = Storage::disk('public')->putFile('gallery', $file);
                 $title = Str::headline(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'Gallery Image';
 
                 $record = Gallery::create([
@@ -130,8 +125,17 @@ class GalleryController extends AdminResourceController
                     'uploaded_by_user_id' => Auth::id(),
                 ]);
 
-                $this->activityLogger->log($this->moduleTitle(), 'created', $record, $record->toArray(), $request);
                 $records[] = $record;
+
+                Log::info('Gallery image stored', [
+                    'request_has_file' => $request->hasFile('images'),
+                    'stored_relative_path' => $path,
+                    'database_path' => $record->file_path,
+                    'public_url' => Gallery::resolveMediaUrl($record->file_path),
+                    'file_exists' => Storage::disk('public')->exists(ltrim($record->file_path, '/')),
+                ]);
+
+                $this->activityLogger->log($this->moduleTitle(), 'created', $record, $record->toArray(), $request);
             }
         });
 
@@ -148,17 +152,28 @@ class GalleryController extends AdminResourceController
             'is_featured' => (bool) ($validated['is_featured'] ?? false),
             'sort_order' => (int) ($validated['sort_order'] ?? $record->sort_order),
         ];
+        $previousPath = $record->file_path;
+        $newPath = null;
 
         if ($request->hasFile('file_path') && ($file = $request->file('file_path')) instanceof UploadedFile) {
-            $this->deleteStoredFile($record->file_path);
-
-            $data['file_path'] = $this->storeFile($file, 'gallery');
-            $data['title'] = Str::headline(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: $record->title;
-            $data['media_type'] = 'image';
-            $data['caption'] = null;
+            $newPath = Storage::disk('public')->putFile('gallery', $file);
+            $data['file_path'] = $newPath;
         }
 
         $record->fill($data)->save();
+
+        if ($newPath && $previousPath && $previousPath !== $newPath) {
+            $this->deleteStoredFile($previousPath);
+        }
+
+        Log::info('Gallery image updated', [
+            'request_has_file' => $request->hasFile('file_path'),
+            'stored_relative_path' => $newPath ?? $record->file_path,
+            'database_path' => $record->file_path,
+            'public_url' => Gallery::resolveMediaUrl($record->file_path),
+            'file_exists' => Storage::disk('public')->exists(ltrim($record->file_path, '/')),
+        ]);
+
         $this->activityLogger->log($this->moduleTitle(), 'updated', $record, $data, $request);
 
         return redirect()
